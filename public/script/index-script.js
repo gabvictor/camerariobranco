@@ -123,7 +123,7 @@ function initializeAppLogic() {
         modalUpdateInterval: null,
         currentModalIndex: -1,
         currentPage: 1,
-        itemsPerPage: 18,
+        itemsPerPage: 20,
     };
 
     const deg2rad = (deg) => deg * (Math.PI / 180);
