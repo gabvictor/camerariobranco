@@ -489,9 +489,9 @@ const serveIndexPage = (req, res) => {
         .replace(/(<span id="count-online-header"[^>]*>)[^<]*(<\/span>)/, `$1${onlineCount}$2`)
         .replace(/(<span id="count-all-header"[^>]*>)[^<]*(<\/span>)/, `$1${totalCount}$2`);
 
-    // Renderização SSR dos cards iniciais (primeiras 18 câmeras online) para renderização instantânea em 0ms
+    // Renderização SSR dos cards iniciais (primeiras 20 câmeras online) para renderização instantânea em 0ms
     const initialList = onlineCameras.length > 0 ? onlineCameras : allPublicCameras;
-    const initialCards = initialList.slice(0, 18);
+    const initialCards = initialList.slice(0, 20);
     const initialCardsHtml = initialCards.map(cam => renderSsrCameraCard(cam)).join('\n');
     html = html.replace(/(<main id="camera-grid"[^>]*>)([\s\S]*?)(<\/main>)/, `$1\n${initialCardsHtml}\n$3`);
 
