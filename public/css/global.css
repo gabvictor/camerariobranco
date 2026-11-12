@@ -248,22 +248,6 @@ body {
 .dark .scrollbar-thin::-webkit-scrollbar-thumb {
     background-color: #4b5563; /* gray-600 */
 }
-
-/* Proteção contra cliques inválidos do Admin */ 
-body.is-admin .adsbygoogle, 
-body.is-admin .ad-container, 
-body.is-admin [id^="google_ads_iframe"], 
-body.is-admin iframe[src*="doubleclick"], 
-body.is-admin iframe[src*="ads"] { 
-    display: none !important; 
-    pointer-events: none !important; 
-    visibility: hidden !important; 
-    height: 0 !important; 
-    width: 0 !important; 
-    margin: 0 !important; 
-    padding: 0 !important; 
-}
-
 /* Animações e Classes Adicionais */
 @keyframes fadeInUp {
     from {

@@ -40,7 +40,7 @@
 
         let consentLabel = '<span class="text-amber-500 font-semibold">Pendente</span>';
         if (consentVal === 'all') {
-            consentLabel = '<span class="text-emerald-500 font-semibold">Todos (Personalização AdSense Ativa)</span>';
+            consentLabel = '<span class="text-emerald-500 font-semibold">Todos</span>';
         } else if (consentVal === 'essential') {
             consentLabel = '<span class="text-blue-500 font-semibold">Apenas Essenciais</span>';
         }
@@ -70,7 +70,7 @@
                     Status: ${consentLabel}
                 </div>
                 <p class="text-[11.5px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                    Armazena se você autorizou anúncios personalizados do Google AdSense e cookies de navegação.
+                    Armazena a sua escolha sobre cookies de navegação.
                 </p>
             </div>
 

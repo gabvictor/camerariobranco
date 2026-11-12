@@ -29,6 +29,7 @@ const ERROR_IMAGE_PATH = path.join(PUBLIC_FOLDER, 'assets', 'offline.png');
 // ─── Infraestrutura ───────────────────────────────────────────────────────────
 const { admin, db, ADMIN_EMAIL, KEY_FILE_CONFIG } = require('./src/config/firebaseAdmin');
 const { getClientIp } = require('./src/utils/clientIp');
+const { criarListaPadrao, ipBlockMiddleware } = require('./src/application/ipBlocklist');
 const { resolveLocation, maskIp } = require('./src/utils/geoUtils');
 const { resolveDevice } = require('./src/utils/deviceUtils');
 const nodeCrypto = require('crypto');
@@ -227,6 +228,21 @@ scheduler.on('scan:complete', async ({ statuses }) => {
 
 // ─── Express App ─────────────────────────────────────────────────────────────
 const app = express();
+
+// ─── Bloqueio de IPs de ataque (primeiro de tudo: quem está na lista não chega a nada do site) ───────────────────
+const { lista: ipBloqueados, invalidos: ipsInvalidos } = criarListaPadrao();
+if (ipsInvalidos.length) console.warn(`[SEGURANÇA] BLOCKED_IPS: entradas ignoradas por serem inválidas: ${ipsInvalidos.join(', ')}`);
+const _bloqueioAvisado = new Map();   // ip -> última vez que avisamos no log (1 aviso por hora, para não encher o painel)
+app.use(ipBlockMiddleware(ipBloqueados, getClientIp, {
+    onBan: (ip, url) => console.warn(`[SEGURANÇA] IP ${ip} banido por 24 h: sondou caminhos de scanner (último: ${String(url).slice(0, 80)})`),
+    onBlock: (ip) => {
+        const t = Date.now();
+        if (t - (_bloqueioAvisado.get(ip) || 0) < 3600000) return;
+        if (_bloqueioAvisado.size > 2000) _bloqueioAvisado.clear();
+        _bloqueioAvisado.set(ip, t);
+        console.warn(`[SEGURANÇA] IP ${ip} bloqueado (403)`);
+    }
+}));
 
 app.use(helmet({
     contentSecurityPolicy: false,

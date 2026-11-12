@@ -145,7 +145,7 @@
         let consentDetail = 'Ainda não definido. Você pode escolher abaixo.';
         if (consentVal === 'all') {
             consentBadge = '<span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Experiência Completa</span>';
-            consentDetail = 'Autorizado para anúncios personalizados mais úteis e preferências completas.';
+            consentDetail = 'Preferências completas autorizadas.';
         } else if (consentVal === 'essential') {
             consentBadge = '<span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">Apenas o Básico</span>';
             consentDetail = 'Apenas os recursos essenciais de funcionamento estão ativos.';
@@ -190,12 +190,12 @@
                 </p>
             </div>
 
-            <!-- Card 2: Privacidade e Anúncios -->
+            <!-- Card 2: Privacidade -->
             <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/80">
                 <div class="flex items-center justify-between mb-1.5">
                     <div class="flex items-center gap-2">
                         <span class="text-base">🛡️</span>
-                        <span class="text-xs font-bold text-gray-900 dark:text-white">Privacidade e Anúncios</span>
+                        <span class="text-xs font-bold text-gray-900 dark:text-white">Privacidade</span>
                     </div>
                     ${consentBadge}
                 </div>
@@ -203,7 +203,7 @@
                     ${consentDetail}
                 </div>
                 <p class="text-[12px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                    Nos ajuda a manter o serviço gratuito e no ar exibindo anúncios mais adequados para você, respeitando suas escolhas e a Lei Geral de Proteção de Dados (LGPD).
+                    Respeitamos as suas escolhas e a Lei Geral de Proteção de Dados (LGPD).
                 </p>
             </div>
 
@@ -314,7 +314,7 @@
         }
     };
 
-    // ─── Cookie Consent Banner (LGPD & Monetização AdSense) ───────────────────
+    // ─── Cookie Consent Banner (LGPD) ───────────────────
     function initCookieConsent() {
         if (getCookie('camrb_consent')) return;
         if (document.getElementById('cookie-consent-banner')) return;

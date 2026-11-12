@@ -41,7 +41,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PUBLIC_DIR = os.path.join(BASE_DIR, "public")
 OFFLINE_IMAGE = os.path.join(PUBLIC_DIR, "assets", "offline.png")
 STATIC_DIRS = {"script", "css", "assets", ".well-known"}
-STATIC_FILES = {"manifest.json", "robots.txt", "ads.txt"}
+STATIC_FILES = {"manifest.json", "robots.txt"}
 
 CAMERAS = tuple(c.strip() for c in os.environ.get("RIO_CAMERAS", "001334,001426").split(",") if c.strip())
 CAMERA_URL = "https://cameras.riobranco.ac.gov.br/api/camera"

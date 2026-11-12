@@ -38,40 +38,6 @@ if (params.get('login') === 'true') {
 let currentUser = null;
 let isAppInitialized = false;
 
-// Initialize AdSense only after content is visible to prevent "No slot size" error
-const initAdSense = (attempts = 0) => {
-    const adSlots = document.querySelectorAll('.adsbygoogle');
-    if (adSlots.length === 0) return;
-
-    // Check if any slot is visible
-    let anyVisible = false;
-    adSlots.forEach(slot => {
-        if (slot.offsetWidth > 0 && slot.offsetParent !== null) {
-            anyVisible = true;
-        }
-    });
-
-    if (anyVisible) {
-        try {
-            // Initialize each uninitialized slot
-            adSlots.forEach(slot => {
-                if (!slot.getAttribute('data-adsbygoogle-status')) {
-                    (window.adsbygoogle = window.adsbygoogle || []).push({});
-                }
-            });
-        } catch (e) {
-            console.error("AdSense error:", e);
-        }
-    } else {
-        // Limit attempts
-        if (attempts < 20) {
-            setTimeout(() => initAdSense(attempts + 1), 500);
-        } else {
-            console.warn("AdSense: Timed out waiting for slot visibility.");
-        }
-    }
-};
-
 let globalFetchFavorites = null;
 
 // Initialize app logic immediately without waiting for auth state
@@ -102,8 +68,6 @@ onAuthStateChanged(auth, async (user) => {
     const wrapper = document.getElementById('content-wrapper');
     if (wrapper) wrapper.style.display = 'flex';
     
-    setTimeout(() => initAdSense(), 200);
-
     const userDisplay = document.getElementById('username-display');
     if (userDisplay) {
         userDisplay.textContent = user ? `, ${user.displayName || user.email}` : '';
@@ -349,35 +313,12 @@ function initializeAppLogic() {
             const fragment = document.createDocumentFragment();
             pageItems.forEach((camera, index) => {
                 fragment.appendChild(createCameraCard(camera));
-
-                // INSERÇÃO DE ANÚNCIO NO GRID
-                // Insere um card de anúncio a cada 8 câmeras (ajustável entre 5 e 10)
-                if ((index + 1) % 8 === 0) {
-                    const adCard = document.createElement('div');
-                    adCard.className = "camera-card flex flex-col bg-gray-50 dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden border border-dashed border-gray-300 dark:border-gray-600 justify-center items-center max-h-[280px]";
-                    adCard.innerHTML = `
-                        <div class="text-center w-full h-full flex flex-col items-center justify-center relative overflow-hidden">
-                            <div class="absolute top-0 left-0 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-[10px] font-bold px-2 py-0.5 rounded-br-lg z-10">
-                                PUBLICIDADE
-                            </div>
-                            <ins class="adsbygoogle" style="display:block; width: 100%; max-height: 280px;" 
-                                data-ad-client="ca-pub-3587198600314787"
-                                data-ad-slot="4407171290" 
-                                data-ad-format="rectangle" 
-                                data-full-width-responsive="false"></ins>
-                        </div>
-                    `;
-                    fragment.appendChild(adCard);
-                }
             });
             elements.cameraGrid.appendChild(fragment);
         }
 
         if (window.lucide) window.lucide.createIcons();
         renderPaginationControls();
-        
-        // Initialize new ads
-        setTimeout(() => initAdSense(), 100);
     };
 
     const renderPaginationControls = () => {

@@ -30,34 +30,6 @@ let commentsUnsubscribe = null;
 const contentWrapper = document.getElementById('content-wrapper');
 if (contentWrapper) {
     contentWrapper.style.display = 'block';
-
-    const initAdSense = (attempts = 0) => {
-        const adSlots = document.querySelectorAll('.adsbygoogle');
-        if (adSlots.length === 0) return;
-
-        let anyVisible = false;
-        adSlots.forEach(slot => {
-            if (slot.offsetWidth > 0 && slot.offsetParent !== null) {
-                anyVisible = true;
-            }
-        });
-
-        if (anyVisible) {
-            try {
-                adSlots.forEach(slot => {
-                    if (!slot.getAttribute('data-adsbygoogle-status')) {
-                        (window.adsbygoogle = window.adsbygoogle || []).push({});
-                    }
-                });
-            } catch (e) {
-                console.error("AdSense error:", e);
-            }
-        } else if (attempts < 20) {
-            setTimeout(() => initAdSense(attempts + 1), 500);
-        }
-    };
-
-    setTimeout(() => initAdSense(), 250);
 }
 
 let activeCameraCode = null;

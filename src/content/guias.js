@@ -294,13 +294,13 @@ const GUIAS = [
             {
                 h: 'Alertas por e-mail e privacidade',
                 p: [
-                    'Os alertas do rio são opcionais: só chegam para quem se inscreve, confirma o e-mail por um link e escolhe os níveis que deseja receber. Todo e-mail traz um botão para cancelar. O texto completo está na seção 6 dos [Termos de Uso](/termos), que também descreve os cookies e a publicidade do Google AdSense.'
+                    'Os alertas do rio são opcionais: só chegam para quem se inscreve, confirma o e-mail por um link e escolhe os níveis que deseja receber. Todo e-mail traz um botão para cancelar. O texto completo está na seção 6 dos [Termos de Uso](/termos), que também descreve os cookies.'
                 ]
             },
             {
                 h: 'Como o site se mantém',
                 p: [
-                    'O CamRB é gratuito. Os custos de servidor e e-mail são cobertos por anúncios exibidos em algumas páginas e por patrocínios (veja [Patrocine](/patrocine)). Os anúncios não influenciam o conteúdo, e informações de segurança, como o nível do rio, nunca ficam atrás de cadastro.'
+                    'O CamRB é gratuito. Os custos de servidor e e-mail são cobertos por patrocínios (veja [Patrocine](/patrocine)). Os patrocínios não influenciam o conteúdo, e informações de segurança, como o nível do rio, nunca ficam atrás de cadastro.'
                 ]
             },
             {
@@ -333,7 +333,6 @@ const GUIAS = [
             ['Como recebo alertas do rio por e-mail?', 'Na página [Nível do Rio Acre](/rio), informe seu e-mail, escolha os níveis (atenção, alerta, transbordamento) e confirme pelo link que enviamos. É opcional e gratuito, e todo e-mail traz um botão para cancelar.'],
             ['O que vem no e-mail de alerta?', 'O nível no momento do aviso, fotos recentes das câmeras do rio que estão online e um gráfico com a evolução dos últimos 7 dias.'],
             ['Vocês guardam meus dados?', 'Só o necessário: e-mail e preferências de quem se inscreve ou cria conta, e métricas de uso sem identificação pessoal para melhorar o site. Os detalhes estão nos [Termos de Uso](/termos).'],
-            ['Por que o site tem anúncios?', 'Para pagar servidor, e-mail e manutenção sem cobrar dos usuários. Os anúncios não mudam as informações do rio nem das câmeras.'],
             ['Posso usar as imagens ou o gráfico em outro site?', 'As câmeras pertencem à Prefeitura de Rio Branco. Para o uso de imagens e dados em matérias, fale com o CamRB pela página de [Contato](/contato) e cite sempre a fonte original.'],
             ['Encontrei um erro. Como aviso?', 'Escreva pela página de [Contato](/contato) ou para suportecamrb@gmail.com. Corrigimos o que for confirmado.']
         ],

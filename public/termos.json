@@ -95,11 +95,11 @@
     },
     {
       "type": "title",
-      "text": "4. Política de Cookies e Publicidade (Google AdSense)"
+      "text": "4. Política de Cookies"
     },
     {
       "type": "paragraph",
-      "text": "Para manter o projeto 100% gratuito e sustentável, utilizamos pequenos arquivos de texto armazenados no seu dispositivo (\"cookies\"). Nossos cookies são divididos em três finalidades claras:"
+      "text": "Para manter o projeto 100% gratuito e sustentável, utilizamos pequenos arquivos de texto armazenados no seu dispositivo (\"cookies\"). Nossos cookies são divididos em duas finalidades claras:"
     },
     {
       "type": "listItem",
@@ -112,13 +112,8 @@
       "text": "Evitam requisições repetidas aos nossos servidores no mesmo dia (camrb_visited_today), reduzindo o consumo de internet no seu celular."
     },
     {
-      "type": "listItem",
-      "boldPrefix": "3. Cookies de Publicidade e Parceiros (Google AdSense):",
-      "text": "Fornecedores terceiros, incluindo o Google, utilizam cookies para veicular anúncios com base nas visitas anteriores do usuário a este ou a outros websites. O uso de cookies de publicidade permite ao Google e a seus parceiros veicular anúncios úteis e relevantes para você."
-    },
-    {
       "type": "paragraph",
-      "text": "Você pode gerenciar suas preferências a qualquer momento clicando no botão \"Gerenciar Cookies\" no rodapé do site, ou desativar a publicidade personalizada acessando as Configurações de Anúncios do Google (www.google.com/settings/ads)."
+      "text": "Você pode gerenciar suas preferências a qualquer momento clicando no botão \"Gerenciar Cookies\" no rodapé do site."
     },
     {
       "type": "title",
