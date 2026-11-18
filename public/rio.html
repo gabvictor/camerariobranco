@@ -33,13 +33,31 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="/css/global.css?v=6">
     <script src="/script/theme.js?v=6"></script>
+    <!-- Leaflet: só para o mapa de reserva, quando nenhuma câmera do rio está online -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 
     <style>
         .font-mono-num {
             font-family: 'JetBrains Mono', monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas;
             font-feature-settings: "tnum" 1;
         }
-        
+
+        /* Mapa de reserva (quando nenhuma câmera do rio está online): boia piscando sobre o satélite */
+        .rio-buoy-marker {
+            width: 18px; height: 18px; border-radius: 50%;
+            background: #f59e0b; border: 2px solid #fff;
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            animation: rio-buoy-blink 1.4s ease-out infinite;
+        }
+        @keyframes rio-buoy-blink {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); opacity: 1; }
+            70% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); opacity: 0.85; }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); opacity: 1; }
+        }
+        #hero-rio-map { background: #000; }
+        #hero-rio-map .leaflet-control-attribution { font-size: 9px; }
+
         /* Calibrated Hydrological Gauge Needle */
         .gauge-needle {
             position: absolute;
@@ -341,7 +359,7 @@
                         <!-- Viewport do Feed da Câmera -->
                         <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800">
                             <img id="hero-camera-feed" src="/proxy/camera/001334" alt="Câmera do Rio Acre" onerror="this.src='/assets/offline.png'" class="w-full h-full object-cover">
-                            
+
                             <!-- Badges Overlay na Câmera -->
                             <div class="absolute top-2 left-2 bg-slate-900/90 text-white font-mono-num text-xs font-semibold px-2 py-0.5 rounded border border-white/10">
                                 <span id="hero-camera-nivel-overlay">--</span>
@@ -350,6 +368,15 @@
                             <div id="hero-camera-status-overlay" class="absolute bottom-2 left-2 bg-slate-900/90 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-white/10">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                                 <span>Ao Vivo • Monitoramento Contínuo</span>
+                            </div>
+
+                            <!-- Mapa de reserva: só aparece se NENHUMA câmera do rio estiver online -->
+                            <div id="hero-rio-map-fallback" style="display:none" class="absolute inset-0">
+                                <div id="hero-rio-map" class="w-full h-full"></div>
+                                <div class="absolute top-2 left-2 bg-slate-900/90 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-white/10 pointer-events-none">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                    <span>Câmeras fora do ar • Localização aproximada</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -843,7 +870,9 @@
 
     <!-- Scripts -->
     <script src="/script/share-utils.js?v=2"></script>
-    <script type="module" src="/script/rio-script.js?v=7"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script type="module" src="/script/rio-script.js?v=8"></script>
     <script src="/script/rio-alertas.js?v=1"></script>
 </body>
 

@@ -55,6 +55,47 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ─────────────────────────────────────────────────────────────────────────────
+   0. Mapa de Reserva (quando nenhuma câmera do rio está online: satélite + boia piscando)
+   ───────────────────────────────────────────────────────────────────────────── */
+const RIO_BOIA_COORDS = [-9.97832916471767, -67.80769043656174];
+
+function setupRioMapFallback() {
+    const container = document.getElementById('hero-rio-map-fallback');
+    const mapEl = document.getElementById('hero-rio-map');
+    let map = null;
+    let visible = false;
+
+    function ensureMap() {
+        if (map || !mapEl || typeof L === 'undefined') return;
+        map = L.map(mapEl, { zoomControl: false, attributionControl: true }).setView(RIO_BOIA_COORDS, 17);
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri'
+        }).addTo(map);
+        L.marker(RIO_BOIA_COORDS, {
+            icon: L.divIcon({ className: 'rio-buoy-marker', iconSize: [18, 18] }),
+            keyboard: false
+        }).addTo(map).bindPopup('Localização aproximada do Rio Acre em Rio Branco');
+        setTimeout(() => map.invalidateSize(), 150); // container pode começar escondido (display:none)
+    }
+
+    return {
+        /** @param {boolean} show */
+        setVisible(show) {
+            if (show === visible) return;
+            visible = show;
+            if (!container) return;
+            container.style.display = show ? 'block' : 'none';
+            if (show) {
+                ensureMap();
+                if (map) setTimeout(() => map.invalidateSize(), 50);
+            }
+        }
+    };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
    1. Câmeras Ao Vivo - Alternador Hero Integrado com Detecção Automática Online/Offline
    ───────────────────────────────────────────────────────────────────────────── */
 function setupHeroCameraSwitcher() {
@@ -97,6 +138,9 @@ function setupHeroCameraSwitcher() {
     const secondaryIndicator = document.getElementById('hero-thumb-indicator');
     const secondarySubtitle = document.getElementById('hero-thumb-subtitle');
 
+    // Mapa de reserva: só aparece se nenhuma das duas câmeras do rio estiver online (ver setupRioMapFallback)
+    const mapFallback = setupRioMapFallback();
+
     function updateUI() {
         const current = cameras[activeCamCode];
         const otherCode = activeCamCode === '001426' ? '001334' : '001426';
@@ -104,6 +148,8 @@ function setupHeroCameraSwitcher() {
 
         const isCurrentOnline = current.status === 'online';
         const isOtherOnline = other.status === 'online';
+
+        mapFallback.setVisible(!isCurrentOnline && !isOtherOnline);
 
         // 1. Player Principal
         if (heroTitle) heroTitle.textContent = current.title;
