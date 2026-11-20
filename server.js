@@ -1177,6 +1177,12 @@ app.get('/sitemap.xml', (req, res) => {
 
     const baseUrl = CONFIG.SITE_BASE_URL;
     const lastMod = getRioBrancoDateStr();
+    // Imagem morta no sitemap (404/451) é pior do que nenhuma: nunca aponta para uma câmera bloqueada
+    // ou offline. Para o /rio, usa a câmera do rio que estiver online agora (Passarela ou Ponte Metálica).
+    const bloqueadas = camerasBloqueadas(cameraCtrl._siteConfig);
+    const statusDasCameras = bloqueadas ? [] : (cameraCache.getPublic ? cameraCache.getPublic() : cameraRepo.getCached());
+    const estaOnline = (codigo) => statusDasCameras.some((c) => c.codigo === codigo && c.status === 'online');
+    const imagemDoRio = !bloqueadas && (estaOnline('001334') ? `${baseUrl}/proxy/camera/001334` : estaOnline('001426') ? `${baseUrl}/proxy/camera/001426` : null);
 
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n';
@@ -1185,7 +1191,7 @@ app.get('/sitemap.xml', (req, res) => {
     // Páginas principais
     const staticPages = [
         { path: '', changefreq: 'daily', priority: '1.0', img: `${baseUrl}/assets/camrb.png`, title: 'Câmeras Rio Branco Ao Vivo 24h', caption: 'Monitoramento de trânsito e segurança em tempo real em Rio Branco, Acre' },
-        { path: 'rio', changefreq: 'hourly', priority: '0.9', img: `${baseUrl}/proxy/camera/001426`, title: 'Nível do Rio Acre em Tempo Real', caption: 'Telemetria oficial da ANA/CPRM e câmera ao vivo da Ponte Metálica' },
+        { path: 'rio', changefreq: 'hourly', priority: '0.9', img: imagemDoRio, title: 'Nível do Rio Acre em Tempo Real', caption: 'Telemetria oficial da ANA/CPRM e câmera ao vivo do Rio Acre' },
         { path: 'timelapses', changefreq: 'daily', priority: '0.8', img: `${baseUrl}/assets/camrb.png`, title: 'Galeria de Timelapses 24h de Rio Branco' },
         { path: 'mapa', changefreq: 'weekly', priority: '0.8', img: `${baseUrl}/assets/camrb.png`, title: 'Mapa Interativo de Câmeras de Rio Branco' },
         { path: 'guias', changefreq: 'weekly', priority: '0.8' },
@@ -1233,11 +1239,13 @@ app.get('/sitemap.xml', (req, res) => {
         xml += `    <lastmod>${lastMod}</lastmod>\n`;
         xml += `    <changefreq>${isOnline ? 'always' : 'daily'}</changefreq>\n`;
         xml += `    <priority>${isOnline ? '0.9' : '0.6'}</priority>\n`;
-        xml += '    <image:image>\n';
-        xml += `      <image:loc>${imgUrl}</image:loc>\n`;
-        xml += `      <image:title>Câmera Ao Vivo: ${camName}</image:title>\n`;
-        xml += `      <image:caption>Transmissão ao vivo de trânsito e segurança em Rio Branco - AC: ${camName}</image:caption>\n`;
-        xml += '    </image:image>\n';
+        if (!bloqueadas && isOnline) { // câmera bloqueada ou offline devolve 451/404: não oferece essa imagem ao Google
+            xml += '    <image:image>\n';
+            xml += `      <image:loc>${imgUrl}</image:loc>\n`;
+            xml += `      <image:title>Câmera Ao Vivo: ${camName}</image:title>\n`;
+            xml += `      <image:caption>Transmissão ao vivo de trânsito e segurança em Rio Branco - AC: ${camName}</image:caption>\n`;
+            xml += '    </image:image>\n';
+        }
         xml += '  </url>\n';
     });
 

@@ -4,11 +4,15 @@
 # ==============================================================================
 
 # 1. Regras para Googlebot-Image (indexação de snapshots no Google Imagens)
+# Atenção: este bloco é usado SOZINHO pelo Googlebot-Image (não soma com o "User-agent: *" abaixo),
+# então toda regra de privacidade de imagem tem que estar repetida aqui também.
 User-agent: Googlebot-Image
 Allow: /assets/
 Allow: /proxy/camera/
 Disallow: /*?t=*
 Disallow: /*?token=*
+Disallow: /timelapse/
+Disallow: /uploads/alertas/
 
 # 2. Regras para todos os buscadores (Google, Bing, etc.)
 User-agent: *
@@ -36,6 +40,10 @@ Disallow: /embed
 Disallow: /stream/
 Disallow: /*?t=*
 Disallow: /*?token=*
+
+# Quadros guardados de câmera (timelapse) e fotos de alerta: não é conteúdo para indexar
+Disallow: /timelapse/
+Disallow: /uploads/alertas/
 
 # Bloquear rotas diretas com extensão .html (URLs limpas são usadas)
 Disallow: /*.html$
