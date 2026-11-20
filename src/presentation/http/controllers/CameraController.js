@@ -234,7 +234,8 @@ class CameraController {
             ...cam, views: this.metrics.topCameras[cam.codigo] || 0
         }));
         if (req.userIsAdmin) return res.json(camerasWithViews);
-        res.json(camerasWithViews.filter(c => c.level === 1 || !c.level));
+        // Público: nunca o e-mail de quem editou a câmera por último (updatedBy) — não tem uso fora do painel.
+        res.json(camerasWithViews.filter(c => c.level === 1 || !c.level).map(({ updatedBy, ...publico }) => publico));
     }
 
     /** POST /api/track-visit */
