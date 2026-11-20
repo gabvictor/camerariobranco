@@ -512,13 +512,42 @@ class RioAcreService {
     }
 
     // ─── Fontes de dados ────────────────────────────────────────────────────────────
+    /** Quantas janelas de 30 dias (uma por chamada) buscar para cobrir `dias`. Tetado em 13 (~390 dias: cobre o "1 Ano" do site com folga, sem exagerar nas chamadas à ANA). */
+    static _janelasPara(dias) {
+        return Math.min(13, Math.max(1, Math.ceil(dias / 30)));
+    }
+
     async _readingsFromHidroWeb(dias) {
-        const range = dias <= 2 ? 'DIAS_2' : dias <= 7 ? 'DIAS_7' : dias <= 14 ? 'DIAS_14' : dias <= 21 ? 'DIAS_21' : 'DIAS_30';
-        const items = await this.hidroWebService.consultarSerieTelemetricaAdotada({
-            codigosEstacoes: this.station.codigo, tipoFiltroData: 'DATA_LEITURA', rangeIntervalo: range
-        });
-        const readings = this._cleanReadings(this._parseHidroWebReadings(items || []));
-        if (!readings.length) throw new Error('nenhuma leitura com cota válida');
+        if (dias <= 30) {
+            const range = dias <= 2 ? 'DIAS_2' : dias <= 7 ? 'DIAS_7' : dias <= 14 ? 'DIAS_14' : dias <= 21 ? 'DIAS_21' : 'DIAS_30';
+            const items = await this.hidroWebService.consultarSerieTelemetricaAdotada({
+                codigosEstacoes: this.station.codigo, tipoFiltroData: 'DATA_LEITURA', rangeIntervalo: range
+            });
+            const readings = this._cleanReadings(this._parseHidroWebReadings(items || []));
+            if (!readings.length) throw new Error('nenhuma leitura com cota válida');
+            return { readings, fonte: 'HidroWebService (ANA)' };
+        }
+
+        // Mais de 30 dias: a "série telemétrica adotada" só devolve 30 dias por chamada (rangeIntervalo
+        // máximo é DIAS_30). Busca várias janelas de 30 dias, cada uma com "Data de Busca" 30 dias mais
+        // velha que a anterior (a 1ª, sem data, pega os 30 dias mais recentes). Uma janela que falhar não
+        // derruba as outras; só falha de verdade se NENHUMA janela trouxer leitura.
+        const janelas = RioAcreService._janelasPara(dias);
+        const hoje = Date.now();
+        const pedidos = [];
+        for (let i = 0; i < janelas; i++) {
+            const opts = { codigosEstacoes: this.station.codigo, tipoFiltroData: 'DATA_LEITURA', rangeIntervalo: 'DIAS_30' };
+            if (i > 0) opts.dataBusca = getRioBrancoDateStr(hoje - i * 30 * 86400000);
+            pedidos.push(
+                this.hidroWebService.consultarSerieTelemetricaAdotada(opts).catch((err) => {
+                    this._avisar(`historico:hidroweb:janela${i}`, `[RioAcreService] Histórico (>30 dias) — janela ${i} falhou:`, err.message);
+                    return [];
+                })
+            );
+        }
+        const brutos = (await Promise.all(pedidos)).flat();
+        const readings = this._cleanReadings(this._parseHidroWebReadings(brutos));
+        if (!readings.length) throw new Error('nenhuma leitura com cota válida em nenhuma janela');
         return { readings, fonte: 'HidroWebService (ANA)' };
     }
 
@@ -535,7 +564,7 @@ class RioAcreService {
         for (const base of bases) {
             try {
                 const resp = await axios.get(base + query, {
-                    timeout: dias > 2 ? 25000 : 12000,
+                    timeout: dias > 90 ? 40000 : dias > 2 ? 25000 : 12000,
                     headers: { 'User-Agent': 'CamRB-RioBranco-Monitoring/3.0', Accept: 'application/xml, text/xml, */*' }
                 });
                 const xml = String(resp.data || '');

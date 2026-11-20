@@ -129,3 +129,80 @@ test('previsão indisponível com dado velho ou escasso', async () => {
     p = await criar({ hw: serie({ horas: 2 }) }).svc.getPrevisaoRioAcre();
     assert.equal(p.disponivel, false);
 });
+
+// ─── Histórico de mais de 30 dias: a HidroWeb só devolve 30 dias por chamada, então o serviço busca
+// várias janelas de 30 dias (uma por "Data de Busca"), encostadas umas nas outras ────────────────────
+const rbItem = (ms, nivel) => ({ Data_Hora_Medicao: rb(ms), Cota_Adotada: nivel, Cota_Adotada_Status: 0 });
+
+/** Simula a HidroWeb: cada janela de 30 dias devolve leituras próprias, a partir de `dataBusca` (ou "hoje" na 1ª). */
+function hidroPaginado({ diasTotais = 120, falhaNaJanela = null } = {}) {
+    const hoje = Date.now();
+    const chamadas = [];
+    const hidro = {
+        authService: { hasCredentials: () => true },
+        normalizeQuality: (c) => ({ 0: { codigo: 0, status: 'OK', confiavel: true } }[Number(c)] || { codigo: -1, status: 'DESCONHECIDO', confiavel: true }),
+        consultarSerieTelemetricaAdotada: async (opts) => {
+            const janela = opts.dataBusca ? Math.round((hoje - new Date(opts.dataBusca + 'T12:00:00Z').getTime()) / (30 * 86400000)) : 0;
+            chamadas.push({ janela, dataBusca: opts.dataBusca, rangeIntervalo: opts.rangeIntervalo });
+            if (falhaNaJanela === janela) throw new Error(`janela ${janela} fora do ar`);
+            const fim = hoje - janela * 30 * 86400000;
+            if (fim < hoje - diasTotais * 86400000) return []; // não há dado tão antigo
+            const itens = [];
+            for (let t = fim - 29 * 86400000; t <= fim; t += 6 * 3600000) itens.push(rbItem(t, 1.5 + janela * 0.1));
+            return itens;
+        }
+    };
+    const svc = new RioAcreService({ hidroWebService: hidro });
+    return { svc, chamadas };
+}
+
+test('histórico de 90 dias: busca 3 janelas de 30 dias (a 1ª sem "Data de Busca", as outras 30 e 60 dias mais velhas) e junta tudo', async () => {
+    const { svc, chamadas } = hidroPaginado({ diasTotais: 120 });
+    const r = await svc._readingsFromHidroWeb(90);
+    assert.equal(chamadas.length, 3);
+    assert.equal(chamadas[0].dataBusca, undefined); // janela mais recente: sem data, pega os últimos 30 dias
+    assert.deepEqual(chamadas.map((c) => c.janela).sort(), [0, 1, 2]);
+    assert.ok(chamadas.every((c) => c.rangeIntervalo === 'DIAS_30'));
+    // ~90 dias de leituras reais, sem duplicar (readings vêm de _cleanReadings, por timestamp)
+    const dias = new Set(r.readings.map((x) => x.dayKey));
+    assert.ok(dias.size >= 85 && dias.size <= 91, `esperado ~90 dias distintos, veio ${dias.size}`);
+    assert.equal(r.fonte, 'HidroWebService (ANA)');
+});
+
+test('1 ano (365 dias) é tetado em 13 janelas (~390 dias), não em 13 chamadas por dia pedido', async () => {
+    const { svc, chamadas } = hidroPaginado({ diasTotais: 400 });
+    await svc._readingsFromHidroWeb(365);
+    assert.equal(chamadas.length, 13);
+});
+
+test('até 30 dias continua em UMA chamada só (sem paginar à toa)', async () => {
+    const { svc, chamadas } = hidroPaginado({});
+    await svc._readingsFromHidroWeb(30);
+    assert.equal(chamadas.length, 1);
+    assert.equal(chamadas[0].rangeIntervalo, 'DIAS_30');
+});
+
+test('uma janela fora do ar não derruba as outras: o histórico sai, só um pouco mais curto', async () => {
+    const { svc, chamadas } = hidroPaginado({ diasTotais: 120, falhaNaJanela: 1 });
+    const r = await svc._readingsFromHidroWeb(90);
+    assert.equal(chamadas.length, 3);
+    assert.ok(r.readings.length > 0, 'as janelas 0 e 2 ainda renderam leituras');
+});
+
+test('histórico de 90 dias: só falha de verdade se NENHUMA janela trouxer leitura', async () => {
+    const svc = new RioAcreService({
+        hidroWebService: {
+            authService: { hasCredentials: () => true },
+            normalizeQuality: () => ({ codigo: 0, status: 'OK', confiavel: true }),
+            consultarSerieTelemetricaAdotada: async () => { throw new Error('ANA fora do ar'); }
+        }
+    });
+    await assert.rejects(() => svc._readingsFromHidroWeb(90), /nenhuma leitura/);
+});
+
+test('o histórico de 90 dias, pelo caminho público getHistoricoRioAcre, chega com bem mais de 30 dias de pontos', async () => {
+    const { svc } = hidroPaginado({ diasTotais: 120 });
+    const h = await svc.getHistoricoRioAcre(90);
+    assert.ok(h.diasDisponiveis > 60, `esperado bem mais que os ~28-30 dias de antes, veio ${h.diasDisponiveis}`);
+    assert.equal(h.periodoDias, 90);
+});
