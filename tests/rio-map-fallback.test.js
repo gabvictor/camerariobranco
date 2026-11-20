@@ -41,10 +41,28 @@ test('rio-script.js centra o mapa na coordenada pedida, usa satélite (Esri Worl
     assert.match(html, /\.rio-buoy-marker\s*\{[^}]*animation:\s*rio-buoy-blink/s);
 });
 
-test('o mapa só aparece quando as DUAS câmeras do rio estão offline, e some de novo quando alguma volta', () => {
+test('o mapa aparece sozinho quando as DUAS câmeras do rio estão offline, some quando alguma volta, e some a função de visibilidade monta o mapa sob demanda', () => {
     const js = ler('public', 'script', 'rio-script.js');
-    assert.match(js, /mapFallback\.setVisible\(!isCurrentOnline && !isOtherOnline\)/);
+    assert.match(js, /const semNenhumaCameraOnline = !isCurrentOnline && !isOtherOnline;/);
+    assert.match(js, /const mostrarMapa = viewMode === 'mapa' \|\| semNenhumaCameraOnline;/);
+    assert.match(js, /mapFallback\.setVisible\(mostrarMapa\)/);
     // a função de visibilidade alterna o display do container e só monta o mapa (ensureMap) quando precisa mostrar
     assert.match(js, /container\.style\.display = show \? 'block' : 'none'/);
     assert.match(js, /if \(show\) \{\s*ensureMap\(\);/);
+});
+
+test('a aba "Mapa" deixa ver a localização a qualquer momento, mesmo com a câmera ao vivo, e some ao voltar para uma aba de câmera', () => {
+    const html = ler('public', 'rio.html');
+    assert.match(html, /id="tab-cam-mapa"[^>]*>[\s\S]{0,200}<span>Mapa<\/span>/);
+
+    const js = ler('public', 'script', 'rio-script.js');
+    assert.match(js, /let viewMode = 'camera';/);
+    assert.match(js, /const tabMapa = document\.getElementById\('tab-cam-mapa'\);/);
+    assert.match(js, /tabMapa\.onclick = \(\) => \{ viewMode = 'mapa'; updateUI\(\); \};/);
+    // escolher uma câmera (aba ou miniatura) sempre volta para o modo câmera
+    assert.match(js, /tab1426\.onclick = \(\) => \{ viewMode = 'camera'; setActiveCamera\('001426'\); \};/);
+    assert.match(js, /tab1334\.onclick = \(\) => \{ viewMode = 'camera'; setActiveCamera\('001334'\); \};/);
+    assert.match(js, /secondaryThumb\.onclick = \(\) => \{\s*viewMode = 'camera';/);
+    // com as duas câmeras online e o visitante na aba Mapa, o rótulo deixa claro que é escolha dele, não queda
+    assert.match(js, /Localização aproximada • As câmeras seguem ao vivo nas abas ao lado/);
 });

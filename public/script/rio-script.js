@@ -117,11 +117,15 @@ function setupHeroCameraSwitcher() {
     };
 
     let activeCamCode = '001334'; // Padrão inteligente na câmera online
+    let viewMode = 'camera'; // 'camera' (padrão: mostra a câmera ativa, ou o mapa sozinho se as duas estiverem offline) | 'mapa' (o visitante escolheu ver o mapa, mesmo com câmera ao vivo)
 
     const tab1426 = document.getElementById('tab-cam-1426');
     const tab1334 = document.getElementById('tab-cam-1334');
+    const tabMapa = document.getElementById('tab-cam-mapa');
     const tab1426Badge = document.getElementById('tab-cam-1426-badge');
     const tab1334Badge = document.getElementById('tab-cam-1334-badge');
+    const mapBadgeDot = document.getElementById('hero-rio-map-badge-dot');
+    const mapLabel = document.getElementById('hero-rio-map-label');
 
     const heroFeed = document.getElementById('hero-camera-feed');
     const heroTitle = document.getElementById('hero-camera-title');
@@ -149,7 +153,20 @@ function setupHeroCameraSwitcher() {
         const isCurrentOnline = current.status === 'online';
         const isOtherOnline = other.status === 'online';
 
-        mapFallback.setVisible(!isCurrentOnline && !isOtherOnline);
+        // O mapa aparece sozinho quando as duas câmeras caem (automático), ou a qualquer momento se o
+        // visitante escolheu a aba "Mapa" (manual, mesmo com câmera ao vivo).
+        const semNenhumaCameraOnline = !isCurrentOnline && !isOtherOnline;
+        const mostrarMapa = viewMode === 'mapa' || semNenhumaCameraOnline;
+        mapFallback.setVisible(mostrarMapa);
+        if (mapBadgeDot && mapLabel) {
+            if (viewMode === 'mapa' && !semNenhumaCameraOnline) {
+                mapBadgeDot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400';
+                mapLabel.textContent = 'Localização aproximada • As câmeras seguem ao vivo nas abas ao lado';
+            } else {
+                mapBadgeDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                mapLabel.textContent = 'Câmeras fora do ar • Localização aproximada';
+            }
+        }
 
         // 1. Player Principal
         if (heroTitle) heroTitle.textContent = current.title;
@@ -162,7 +179,10 @@ function setupHeroCameraSwitcher() {
         }
 
         if (heroHeaderStatus) {
-            if (isCurrentOnline) {
+            if (viewMode === 'mapa' && !semNenhumaCameraOnline) {
+                heroHeaderStatus.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800/60';
+                heroHeaderStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span>Mapa</span>';
+            } else if (isCurrentOnline) {
                 heroHeaderStatus.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60';
                 heroHeaderStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Ao Vivo</span>';
             } else {
@@ -181,18 +201,13 @@ function setupHeroCameraSwitcher() {
             }
         }
 
-        // 2. Tabs de Alternância
-        if (activeCamCode === '001334') {
-            tab1334?.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs');
-            tab1334?.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white', 'font-medium');
-            tab1426?.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs');
-            tab1426?.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white', 'font-medium');
-        } else {
-            tab1426?.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs');
-            tab1426?.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white', 'font-medium');
-            tab1334?.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs');
-            tab1334?.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white', 'font-medium');
-        }
+        // 2. Tabs de Alternância (três: Passarela, Ponte Metálica e Mapa — só uma fica "ativa" por vez)
+        const ATIVA = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs'];
+        const INATIVA = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white', 'font-medium'];
+        const marcarAba = (el, ativa) => { if (!el) return; el.classList.remove(...ATIVA, ...INATIVA); el.classList.add(...(ativa ? ATIVA : INATIVA)); };
+        marcarAba(tab1334, viewMode === 'camera' && activeCamCode === '001334');
+        marcarAba(tab1426, viewMode === 'camera' && activeCamCode === '001426');
+        marcarAba(tabMapa, viewMode === 'mapa');
 
         // Badges das Tabs
         if (tab1334Badge) {
@@ -305,10 +320,12 @@ function setupHeroCameraSwitcher() {
         setActiveCamera(activeCamCode);
     }
 
-    if (tab1426) tab1426.onclick = () => setActiveCamera('001426');
-    if (tab1334) tab1334.onclick = () => setActiveCamera('001334');
+    if (tab1426) tab1426.onclick = () => { viewMode = 'camera'; setActiveCamera('001426'); };
+    if (tab1334) tab1334.onclick = () => { viewMode = 'camera'; setActiveCamera('001334'); };
+    if (tabMapa) tabMapa.onclick = () => { viewMode = 'mapa'; updateUI(); };
     if (secondaryThumb) {
         secondaryThumb.onclick = () => {
+            viewMode = 'camera';
             const nextCode = activeCamCode === '001426' ? '001334' : '001426';
             setActiveCamera(nextCode);
         };
