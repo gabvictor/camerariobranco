@@ -1130,6 +1130,23 @@ app.get('/api/admin/system-resources', verifyAdmin, (req, res) => {
     res.json(resourceMonitor.getSystemResources(mjpegStreams, cameraRepo, metrics, timelapseScheduler, scheduler, rioAcreService, cameraCache, sitePresence));
 });
 
+// ─── IPs banidos automaticamente (scanners de .env, wp-login.php etc. — ver src/application/ipBlocklist.js) ──
+// A lista fixa (85.204.70.118 e BLOCKED_IPS) não aparece aqui: ela não expira e só sai tirando do código/ambiente.
+app.get('/api/admin/security/ip-bans', verifyAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(ipBloqueados.activeBans().map(({ ip, until }) => ({ ip, ate: new Date(until).toISOString() })));
+});
+
+app.post('/api/admin/security/ip-bans/unban', verifyAdmin, (req, res) => {
+    const ip = String(req.body?.ip || '').trim().slice(0, 64);
+    if (!ip) return res.status(400).json({ error: 'Informe o IP.' });
+    if (ipBloqueados.isFixed(ip)) return res.status(409).json({ error: 'Esse IP está na lista fixa (código/BLOCKED_IPS); não dá para tirar por aqui.' });
+    const tinha = ipBloqueados.unban(ip);
+    if (!tinha) return res.status(404).json({ error: 'Esse IP não está banido agora.' });
+    console.log(`[SEGURANÇA] IP ${ip} desbanido manualmente pelo painel (${req.user?.email || req.user?.uid || 'admin'})`);
+    res.json({ ok: true });
+});
+
 // ─── Health / Sync ───────────────────────────────────────────────────────────
 app.get('/health', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

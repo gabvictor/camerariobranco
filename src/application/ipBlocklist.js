@@ -126,10 +126,23 @@ class IpBlocklist {
         while (this._hits.size > this.maxEntries) this._hits.delete(this._hits.keys().next().value);
     }
 
-    /** IPs banidos automaticamente agora (para exibir no painel, se um dia quiserem). */
+    /** IPs banidos automaticamente agora (para exibir no painel). */
     activeBans() {
         const t = this.now();
         return [...this._bans].filter(([, until]) => until > t).map(([ip, until]) => ({ ip, until }));
+    }
+
+    /** Tira um IP do banimento automático antes da hora (painel administrativo). Não mexe na lista fixa. */
+    unban(rawIp) {
+        const ip = stripMapped(rawIp);
+        const tinha = this._bans.delete(ip);
+        this._hits.delete(ip);
+        return tinha;
+    }
+
+    /** Está na lista fixa (e não só banido automaticamente)? Painel usa para avisar que o unban não adianta aqui. */
+    isFixed(rawIp) {
+        return this._fixedMatch(stripMapped(rawIp));
     }
 }
 

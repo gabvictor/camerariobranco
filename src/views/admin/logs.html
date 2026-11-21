@@ -140,6 +140,24 @@
                 </div>
             </div>
 
+            <!-- Segurança: IPs banidos automaticamente (scanners de .env, wp-login.php etc.) -->
+            <div class="bg-white dark:bg-gray-800 p-4 rounded-2xl border border-gray-100 dark:border-gray-700/60 shadow-sm mb-6">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="shield-ban" class="w-4 h-4 text-gray-500 dark:text-gray-400"></i>
+                        <h2 class="text-sm font-bold text-gray-900 dark:text-white">IPs banidos automaticamente</h2>
+                        <span id="ip-bans-count" class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-[11px] font-mono text-gray-500 dark:text-gray-400">0</span>
+                    </div>
+                    <button id="refresh-ip-bans-btn" class="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Atualizar">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Quem pediu 3 caminhos de scanner (.env, wp-login.php, phpmyadmin...) em 10 minutos fica banido por 24h. A lista fixa no código (ex.: 85.204.70.118) não aparece aqui e não tem como tirar por este painel.</p>
+                <div id="ip-bans-list" class="space-y-1.5 text-xs font-mono">
+                    <div class="text-gray-400 dark:text-gray-500">Carregando...</div>
+                </div>
+            </div>
+
             <!-- Controls & Filters Toolbar -->
             <div class="bg-white dark:bg-gray-800 p-4 rounded-2xl border border-gray-100 dark:border-gray-700/60 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex flex-wrap items-center gap-2">
@@ -538,8 +556,73 @@
             });
 
             connectLogsStream();
+            setupIpBans(user);
 
             if (window.lucide) window.lucide.createIcons();
+        }
+
+        // ─── IPs banidos automaticamente ──────────────────────────────────────────
+        function setupIpBans(user) {
+            const list = document.getElementById('ip-bans-list');
+            const count = document.getElementById('ip-bans-count');
+            const refreshBtn = document.getElementById('refresh-ip-bans-btn');
+
+            const fmt = (iso) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco' });
+
+            async function load() {
+                list.innerHTML = '<div class="text-gray-400 dark:text-gray-500">Carregando...</div>';
+                try {
+                    const token = await user.getIdToken();
+                    const res = await fetch('/api/admin/security/ip-bans', { headers: { 'Authorization': `Bearer ${token}` } });
+                    const bans = await res.json();
+                    count.textContent = String(bans.length);
+                    if (!bans.length) {
+                        list.innerHTML = '<div class="text-gray-400 dark:text-gray-500">Nenhum IP banido agora.</div>';
+                        return;
+                    }
+                    list.innerHTML = '';
+                    for (const b of bans) {
+                        // Construído via DOM (não innerHTML com o IP interpolado): o IP vem do servidor,
+                        // mas nunca custa nada evitar que texto vire HTML por engano.
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center justify-between gap-2 bg-gray-50 dark:bg-gray-900/40 rounded-lg px-3 py-1.5';
+                        const ipSpan = document.createElement('span');
+                        ipSpan.className = 'text-gray-800 dark:text-gray-200';
+                        ipSpan.textContent = b.ip;
+                        const ateSpan = document.createElement('span');
+                        ateSpan.className = 'text-gray-400 dark:text-gray-500';
+                        ateSpan.textContent = `até ${fmt(b.ate)}`;
+                        const btn = document.createElement('button');
+                        btn.dataset.ip = b.ip;
+                        btn.className = 'unban-btn px-2 py-0.5 rounded bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white font-sans font-bold text-[11px] transition-colors';
+                        btn.textContent = 'Desbanir';
+                        row.append(ipSpan, ateSpan, btn);
+                        list.appendChild(row);
+                    }
+                    list.querySelectorAll('.unban-btn').forEach((btn) => {
+                        btn.addEventListener('click', async () => {
+                            const ip = btn.dataset.ip;
+                            if (!confirm(`Desbanir ${ip} agora?`)) return;
+                            btn.disabled = true;
+                            try {
+                                const token2 = await user.getIdToken();
+                                const r = await fetch('/api/admin/security/ip-bans/unban', {
+                                    method: 'POST',
+                                    headers: { 'Authorization': `Bearer ${token2}`, 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ ip })
+                                });
+                                if (!r.ok) { const e = await r.json().catch(() => ({})); alert(e.error || 'Não deu para desbanir.'); }
+                                load();
+                            } catch (e) { alert('Falha ao desbanir: ' + e.message); }
+                        });
+                    });
+                } catch (e) {
+                    list.innerHTML = '<div class="text-red-500">Falha ao carregar.</div>';
+                }
+            }
+
+            refreshBtn?.addEventListener('click', load);
+            load();
         }
     </script>
     <script type="module" src="/script/admin-nav.js?v=1"></script>

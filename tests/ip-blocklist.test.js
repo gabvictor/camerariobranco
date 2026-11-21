@@ -106,3 +106,32 @@ test('o servidor liga o bloqueio antes de tudo e a lista já nasce com o IP de a
     assert.ok(bloqueio > iniApp && bloqueio < server.indexOf('app.use(helmet('), 'bloqueio vem antes do helmet e de qualquer rota');
     assert.match(server, /getClientIp, \{/);   // usa o IP real (Cloudflare), não o do túnel
 });
+
+test('unban() tira um IP do banimento automático (e só dele); isFixed() reconhece a lista fixa', () => {
+    let t = 1_000_000;
+    const l = new IpBlocklist({ now: () => t, fixed: ['9.9.9.9'] });
+    l.strike('1.1.1.1'); l.strike('1.1.1.1'); l.strike('1.1.1.1'); // bane
+    l.strike('2.2.2.2'); l.strike('2.2.2.2'); l.strike('2.2.2.2'); // bane também
+    assert.equal(l.isBlocked('1.1.1.1'), true);
+
+    assert.equal(l.unban('1.1.1.1'), true);
+    assert.equal(l.isBlocked('1.1.1.1'), false);
+    assert.equal(l.isBlocked('2.2.2.2'), true, 'desbanir um não afeta o outro');
+    assert.equal(l.unban('1.1.1.1'), false, 'desbanir de novo: não tinha mais nada para tirar');
+
+    assert.equal(l.isFixed('9.9.9.9'), true);
+    assert.equal(l.isFixed('2.2.2.2'), false); // banido automático não é "fixo"
+    assert.equal(l.unban('9.9.9.9'), false, 'a lista fixa nem passa pelos banimentos automáticos: não tem o que desbanir');
+    assert.equal(l.isBlocked('9.9.9.9'), true, 'segue bloqueado: unban não mexe na lista fixa');
+});
+
+test('painel: GET lista os banidos automáticos (nunca a lista fixa) e POST desbane, com as validações certas', () => {
+    const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+    const trecho = server.slice(server.indexOf("'/api/admin/security/ip-bans'"), server.indexOf("'/api/admin/security/ip-bans/unban'") + 500);
+    assert.match(trecho, /verifyAdmin/g);
+    assert.match(trecho, /ipBloqueados\.activeBans\(\)/);
+    assert.match(trecho, /ipBloqueados\.isFixed\(ip\)/);
+    assert.match(trecho, /ipBloqueados\.unban\(ip\)/);
+    assert.match(trecho, /status\(409\)/); // lista fixa: recusa com mensagem, não finge que desbaniu
+    assert.match(trecho, /status\(404\)/); // IP que não estava banido
+});
