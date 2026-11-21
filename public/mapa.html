@@ -60,6 +60,8 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="CamRB">
     <meta property="og:title" content="Mapa de Câmeras | CamRB">
     <meta property="og:description" content="Mapa interativo com todas as câmeras de Rio Branco.">
 
@@ -219,6 +221,8 @@
 </head>
 
 <body class="relative bg-gray-50 dark:bg-gray-900 overflow-hidden">
+    <!-- A página é o mapa em tela cheia: o h1 existe para buscadores e leitores de tela, sem ocupar espaço visual -->
+    <h1 class="sr-only">Mapa Interativo de Câmeras de Rio Branco</h1>
     <div id="map-wrapper" class="relative w-full h-full">
         <!-- ─── Top Navigation Bar ─────────────────────────────── -->
         <header class="bg-white/95 dark:bg-gray-900/95 border-b border-gray-200/80 dark:border-gray-800 sticky top-0 z-50 backdrop-blur-md shadow-xs">

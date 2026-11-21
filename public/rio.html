@@ -11,18 +11,77 @@
     <link rel="apple-touch-icon" href="/assets/icone.png">
     <link rel="manifest" href="/manifest.json">
 
-    <title>Nível do Rio Acre em Tempo Real | Câmeras Ao Vivo e Telemetria - CamRB</title>
+    <title>Nível do Rio Acre Hoje em Rio Branco | Câmera ao Vivo - CamRB</title>
     <meta name="description"
-        content="Monitoramento hidrológico do Rio Acre em Rio Branco: telemetria oficial da ANA/CPRM na Ponte Metálica, cotas de alerta e transbordamento, câmeras ao vivo 24h e contatos da Defesa Civil.">
+        content="Nível do Rio Acre em tempo real em Rio Branco: cota atual, previsão de 24h/48h, histórico e câmeras ao vivo, com dados oficiais da ANA/SGB-CPRM na Ponte Metálica.">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://camerasriobranco.com.br/rio">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
     <meta property="og:url" content="https://camerasriobranco.com.br/rio">
-    <meta property="og:title" content="Nível do Rio Acre em Tempo Real | CamRB">
-    <meta property="og:description" content="Telemetria oficial em tempo real da Estação Ponte Metálica (ANA/CPRM) com câmeras ao vivo.">
+    <meta property="og:site_name" content="CamRB">
+    <meta property="og:title" content="Nível do Rio Acre Hoje em Rio Branco | CamRB">
+    <meta property="og:description" content="Cota atual, previsão, histórico e câmeras ao vivo do Rio Acre em Rio Branco, com dados oficiais da ANA/SGB-CPRM.">
     <meta property="og:image" content="https://camerasriobranco.com.br/assets/camrb.png">
+
+    <!-- Twitter Card -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://camerasriobranco.com.br/rio">
+    <meta property="twitter:title" content="Nível do Rio Acre Hoje em Rio Branco | CamRB">
+    <meta property="twitter:description" content="Cota atual, previsão, histórico e câmeras ao vivo do Rio Acre em Rio Branco, com dados oficiais da ANA/SGB-CPRM.">
+    <meta property="twitter:image" content="https://camerasriobranco.com.br/assets/camrb.png">
+    <meta name="twitter:image:alt" content="Nível do Rio Acre em Rio Branco - CamRB">
+
+    <!-- Dados estruturados: página + migalha de pão + perguntas frequentes (mesmo texto visível na seção "Como ler o nível do Rio Acre" mais abaixo) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://camerasriobranco.com.br/rio#webpage",
+          "url": "https://camerasriobranco.com.br/rio",
+          "name": "Nível do Rio Acre Hoje em Rio Branco",
+          "description": "Nível do Rio Acre em tempo real em Rio Branco: cota atual, previsão de 24h/48h, histórico e câmeras ao vivo, com dados oficiais da ANA/SGB-CPRM na Ponte Metálica.",
+          "inLanguage": "pt-BR",
+          "isPartOf": { "@id": "https://camerasriobranco.com.br/#website" },
+          "about": { "@type": "RiverBodyOfWater", "name": "Rio Acre", "containedInPlace": { "@type": "City", "name": "Rio Branco", "containedInPlace": { "@type": "State", "name": "Acre" } } }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://camerasriobranco.com.br/rio#breadcrumb",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://camerasriobranco.com.br/" },
+            { "@type": "ListItem", "position": 2, "name": "Nível do Rio Acre" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://camerasriobranco.com.br/rio#faq",
+          "mainEntity": [
+            {
+              "@type": "Question", "name": "Qual é o nível do Rio Acre em Rio Branco agora?",
+              "acceptedAnswer": { "@type": "Answer", "text": "O número em destaque no topo desta página é a cota atual, lida na estação 13600002 da ANA/SGB-CPRM (Ponte Metálica), com a hora da leitura. Se o dado estiver com mais de duas horas, a página avisa que está desatualizado em vez de mostrar um valor como se fosse atual." }
+            },
+            {
+              "@type": "Question", "name": "Tem câmera ao vivo do Rio Acre em Rio Branco?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Sim: a câmera da Passarela Joaquim Macedo e a da Ponte Metálica aparecem nesta página, com alternância entre as duas. Quando as duas estão fora do ar, um mapa de localização aproximada aparece no lugar." }
+            },
+            {
+              "@type": "Question", "name": "O que significam as cotas de atenção, alerta e transbordamento do Rio Acre?",
+              "acceptedAnswer": { "@type": "Answer", "text": "São três níveis de referência do SGB/CPRM para a bacia do Rio Acre em Rio Branco: atenção em 12,50 m, alerta em 13,50 m e transbordamento em 14,00 m. Veja o guia completo em /guias/cotas-do-rio-acre." }
+            },
+            {
+              "@type": "Question", "name": "De onde vêm os dados do nível do rio mostrados no CamRB?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Da telemetria oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e do Serviço Geológico do Brasil (SGB, antigo CPRM), estação 13600002. O CamRB é um projeto independente e não substitui os alertas oficiais; em situação de risco, ligue para a Defesa Civil (199)." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 
     <!-- Fonts & CSS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -778,6 +837,29 @@
         <p class="mb-3">O número em destaque é a <strong>cota</strong>: o nível da água lido na estação 13600002 da ANA, em Rio Branco, medido a partir de um zero próprio da estação (não é a altura da água na rua). As referências usadas pelo SGB/CPRM são <strong>12,50 m</strong> (atenção), <strong>13,50 m</strong> (alerta) e <strong>14,00 m</strong> (transbordamento).</p>
         <p class="mb-3">A leitura aparece com a hora em que foi registrada. Se tiver mais de duas horas ou se a ANA não responder, a página avisa que o dado está desatualizado em vez de mostrar um valor como se fosse atual. A seta de tendência compara com o nível de cerca de uma hora antes, e as projeções de 24 e 48 horas usam o nível já medido nas estações rio acima (Capixaba e Xapuri), que antecipa em cerca de um a três dias o que chega a Rio Branco. Elas são estimativas, não previsões oficiais.</p>
         <p class="mb-3">Para entender melhor: <a href="/guias/cotas-do-rio-acre" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">o que são as cotas</a>, <a href="/guias/cheias-e-secas-do-rio-acre" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">como o rio muda ao longo do ano</a>, <a href="/guias/como-funciona-a-estacao-do-rio-acre" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">como a estação funciona</a> e <a href="/guias/o-que-fazer-em-uma-cheia" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">o que fazer em uma cheia</a>. Em situação de risco, ligue para a Defesa Civil: 199.</p>
+    </section>
+
+    <!-- Perguntas frequentes (mesmo texto do FAQPage nos dados estruturados, no <head>) -->
+    <section class="container mx-auto px-4 max-w-4xl mb-10" aria-labelledby="rio-faq">
+        <h2 id="rio-faq" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-4">Perguntas frequentes sobre o nível do Rio Acre</h2>
+        <div class="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+            <div>
+                <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Qual é o nível do Rio Acre em Rio Branco agora?</h3>
+                <p>O número em destaque no topo desta página é a cota atual, lida na estação 13600002 da ANA/SGB-CPRM (Ponte Metálica), com a hora da leitura. Se o dado estiver com mais de duas horas, a página avisa que está desatualizado em vez de mostrar um valor como se fosse atual.</p>
+            </div>
+            <div>
+                <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Tem câmera ao vivo do Rio Acre em Rio Branco?</h3>
+                <p>Sim: a câmera da Passarela Joaquim Macedo e a da Ponte Metálica aparecem nesta página, com alternância entre as duas. Quando as duas estão fora do ar, um mapa de localização aproximada aparece no lugar.</p>
+            </div>
+            <div>
+                <h3 class="font-semibold text-slate-900 dark:text-white mb-1">O que significam as cotas de atenção, alerta e transbordamento do Rio Acre?</h3>
+                <p>São três níveis de referência do SGB/CPRM para a bacia do Rio Acre em Rio Branco: atenção em 12,50 m, alerta em 13,50 m e transbordamento em 14,00 m. Veja o guia completo em <a href="/guias/cotas-do-rio-acre" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Cotas do Rio Acre</a>.</p>
+            </div>
+            <div>
+                <h3 class="font-semibold text-slate-900 dark:text-white mb-1">De onde vêm os dados do nível do rio mostrados no CamRB?</h3>
+                <p>Da telemetria oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e do Serviço Geológico do Brasil (SGB, antigo CPRM), estação 13600002. O CamRB é um projeto independente e não substitui os alertas oficiais; em situação de risco, ligue para a Defesa Civil (199).</p>
+            </div>
+        </div>
     </section>
 
         <div id="global-footer"></div>
