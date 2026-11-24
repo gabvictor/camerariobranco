@@ -182,6 +182,25 @@ test('até 30 dias continua em UMA chamada só (sem paginar à toa)', async () =
     assert.equal(chamadas[0].rangeIntervalo, 'DIAS_30');
 });
 
+test('as janelas de mais de 30 dias são buscadas UMA DE CADA VEZ, nunca em paralelo (a conta da ANA é uma só)', async () => {
+    // Regressão: buscar as 13 janelas em paralelo (Promise.all) já derrubou o token da ANA em produção,
+    // afetando até a leitura do nível atual. Nunca mais de 1 chamada em voo ao mesmo tempo.
+    let emVoo = 0, maxEmVoo = 0;
+    const hidro = {
+        authService: { hasCredentials: () => true },
+        normalizeQuality: () => ({ codigo: 0, status: 'OK', confiavel: true }),
+        consultarSerieTelemetricaAdotada: async () => {
+            emVoo++; maxEmVoo = Math.max(maxEmVoo, emVoo);
+            await new Promise((r) => setTimeout(r, 5));
+            emVoo--;
+            return [];
+        }
+    };
+    const svc = new RioAcreService({ hidroWebService: hidro });
+    await assert.rejects(() => svc._readingsFromHidroWeb(365)); // sem leituras: rejeita, mas o que importa aqui é a concorrência
+    assert.equal(maxEmVoo, 1, `chegou a ${maxEmVoo} chamadas simultâneas; deveria ser sempre 1`);
+});
+
 test('uma janela fora do ar não derruba as outras: o histórico sai, só um pouco mais curto', async () => {
     const { svc, chamadas } = hidroPaginado({ diasTotais: 120, falhaNaJanela: 1 });
     const r = await svc._readingsFromHidroWeb(90);

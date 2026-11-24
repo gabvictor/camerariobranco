@@ -530,22 +530,22 @@ class RioAcreService {
 
         // Mais de 30 dias: a "série telemétrica adotada" só devolve 30 dias por chamada (rangeIntervalo
         // máximo é DIAS_30). Busca várias janelas de 30 dias, cada uma com "Data de Busca" 30 dias mais
-        // velha que a anterior (a 1ª, sem data, pega os 30 dias mais recentes). Uma janela que falhar não
-        // derruba as outras; só falha de verdade se NENHUMA janela trouxer leitura.
+        // velha que a anterior (a 1ª, sem data, pega os 30 dias mais recentes). Uma de cada vez, nunca em
+        // paralelo: a conta da ANA é uma só, e um estouro de chamadas simultâneas já derrubou o token
+        // (e com ele a leitura do nível atual) em produção. Uma janela que falhar não derruba as outras;
+        // só falha de verdade se NENHUMA janela trouxer leitura.
         const janelas = RioAcreService._janelasPara(dias);
         const hoje = Date.now();
-        const pedidos = [];
+        const brutos = [];
         for (let i = 0; i < janelas; i++) {
             const opts = { codigosEstacoes: this.station.codigo, tipoFiltroData: 'DATA_LEITURA', rangeIntervalo: 'DIAS_30' };
             if (i > 0) opts.dataBusca = getRioBrancoDateStr(hoje - i * 30 * 86400000);
-            pedidos.push(
-                this.hidroWebService.consultarSerieTelemetricaAdotada(opts).catch((err) => {
-                    this._avisar(`historico:hidroweb:janela${i}`, `[RioAcreService] Histórico (>30 dias) — janela ${i} falhou:`, err.message);
-                    return [];
-                })
-            );
+            try {
+                brutos.push(...(await this.hidroWebService.consultarSerieTelemetricaAdotada(opts) || []));
+            } catch (err) {
+                this._avisar(`historico:hidroweb:janela${i}`, `[RioAcreService] Histórico (>30 dias) — janela ${i} falhou:`, err.message);
+            }
         }
-        const brutos = (await Promise.all(pedidos)).flat();
         const readings = this._cleanReadings(this._parseHidroWebReadings(brutos));
         if (!readings.length) throw new Error('nenhuma leitura com cota válida em nenhuma janela');
         return { readings, fonte: 'HidroWebService (ANA)' };
