@@ -201,6 +201,24 @@ test('as janelas de mais de 30 dias são buscadas UMA DE CADA VEZ, nunca em para
     assert.equal(maxEmVoo, 1, `chegou a ${maxEmVoo} chamadas simultâneas; deveria ser sempre 1`);
 });
 
+test('histórico de mais de 30 dias tem orçamento de tempo: com a ANA lenta, para de pedir mais janelas e devolve o que já tem', async () => {
+    let chamadas = 0;
+    const hidro = {
+        authService: { hasCredentials: () => true },
+        normalizeQuality: (c) => ({ 0: { codigo: 0, status: 'OK', confiavel: true } }[Number(c)] || { codigo: -1, status: 'DESCONHECIDO', confiavel: true }),
+        consultarSerieTelemetricaAdotada: async () => {
+            chamadas++;
+            await new Promise((r) => setTimeout(r, 30)); // cada janela "demora" 30ms
+            return serie({ horas: 30 * 24, taxaH: 0 }); // qualquer janela sozinha já tem leitura válida
+        }
+    };
+    // Orçamento de 50ms: dá para a 1ª janela (não conta no orçamento) e mais uma, mas não as 13
+    const svc = new RioAcreService({ hidroWebService: hidro, orcamentoHistoricoLongoMs: 50 });
+    const r = await svc._readingsFromHidroWeb(365);
+    assert.ok(chamadas >= 1 && chamadas < 13, `esperado parar antes das 13 janelas por tempo, fez ${chamadas}`);
+    assert.ok(r.readings.length > 0, 'mesmo parando cedo, devolve o que já tinha coletado');
+});
+
 test('uma janela fora do ar não derruba as outras: o histórico sai, só um pouco mais curto', async () => {
     const { svc, chamadas } = hidroPaginado({ diasTotais: 120, falhaNaJanela: 1 });
     const r = await svc._readingsFromHidroWeb(90);

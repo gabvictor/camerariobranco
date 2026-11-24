@@ -66,3 +66,9 @@ test('a aba "Mapa" deixa ver a localização a qualquer momento, mesmo com a câ
     // com as duas câmeras online e o visitante na aba Mapa, o rótulo deixa claro que é escolha dele, não queda
     assert.match(js, /Localização aproximada • As câmeras seguem ao vivo nas abas ao lado/);
 });
+
+test('90 Dias e 1 Ano avisam que pode demorar até 1 minuto na primeira vez (busca várias janelas na ANA, uma por uma)', () => {
+    const js = ler('public', 'script', 'rio-script.js');
+    assert.match(js, /period === '90' \|\| period === '365'/);
+    assert.match(js, /Pode demorar até 1 minuto na primeira vez\./);
+});

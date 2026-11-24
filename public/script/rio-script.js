@@ -407,9 +407,18 @@ async function loadUnifiedPeriod(period, forceRefresh = false) {
 
         let data = unifiedDataCache[period];
         if (!data) {
-            const queryDias = (period === '24h' || period === '7' || period === '15' || period === '30') 
-                ? '30' 
+            const queryDias = (period === '24h' || period === '7' || period === '15' || period === '30')
+                ? '30'
                 : period;
+
+            // 90 dias e 1 Ano buscam várias janelas na ANA, uma de cada vez (nunca ao mesmo tempo, para não
+            // sobrecarregar a conta): pode demorar até um minuto na primeira vez. Depois fica em cache.
+            if (loader && (period === '90' || period === '365')) {
+                const nota = document.createElement('span');
+                nota.className = 'text-[11px] text-slate-400 dark:text-slate-500 mt-1';
+                nota.textContent = 'Pode demorar até 1 minuto na primeira vez.';
+                loader.appendChild(nota);
+            }
             
             const res = await fetch(`/api/rio-acre/historico?dias=${queryDias}`);
             if (!res.ok) {

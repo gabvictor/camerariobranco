@@ -94,6 +94,10 @@ class RioAcreService {
         this._avisos = new Map();         // chave -> quando avisou pela última vez
         this._serie30Cache = new Map();   // código da estação → { at, readings }
         this.estacoesMontante = options.estacoesMontante || Upstream.ESTACOES_MONTANTE;
+
+        // Tempo máximo buscando o histórico de mais de 30 dias (13 janelas sequenciais, no pior caso):
+        // passado isso, devolve o que já tiver em vez de deixar a pessoa esperando minutos.
+        this._orcamentoHistoricoLongoMs = Number(options.orcamentoHistoricoLongoMs) || 90 * 1000;
     }
 
     /** console.warn com silêncio por chave: uma ANA fora do ar não pode encher o painel de logs de alertas iguais. */
@@ -534,10 +538,18 @@ class RioAcreService {
         // paralelo: a conta da ANA é uma só, e um estouro de chamadas simultâneas já derrubou o token
         // (e com ele a leitura do nível atual) em produção. Uma janela que falhar não derruba as outras;
         // só falha de verdade se NENHUMA janela trouxer leitura.
+        // Orçamento de tempo: com a ANA lenta, 13 janelas sequenciais no pior caso passam de 4 minutos.
+        // Passado o orçamento, para de pedir mais janelas e devolve o que já tiver (melhor um histórico
+        // mais curto do que a pessoa esperando minutos por um período que a ANA está demorando a responder).
         const janelas = RioAcreService._janelasPara(dias);
         const hoje = Date.now();
+        const inicio = Date.now();
         const brutos = [];
         for (let i = 0; i < janelas; i++) {
+            if (i > 0 && Date.now() - inicio > this._orcamentoHistoricoLongoMs) {
+                this._avisar('historico:hidroweb:orcamento', `[RioAcreService] Histórico (>30 dias): parou na janela ${i} de ${janelas} por tempo (orçamento de ${this._orcamentoHistoricoLongoMs / 1000}s esgotado)`);
+                break;
+            }
             const opts = { codigosEstacoes: this.station.codigo, tipoFiltroData: 'DATA_LEITURA', rangeIntervalo: 'DIAS_30' };
             if (i > 0) opts.dataBusca = getRioBrancoDateStr(hoje - i * 30 * 86400000);
             try {
