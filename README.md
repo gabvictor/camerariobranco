@@ -150,10 +150,14 @@ src/
 
 ## 🚀 Execução Local
 
+> **Só quer rodar e ver funcionando?** Veja o [TUTORIAL.md](TUTORIAL.md) — o site sobe e mostra as
+> câmeras, o mapa e o nível do rio **sem precisar de conta no Firebase**. Login, favoritos, painel
+> admin e alertas por e-mail é que exigem a configuração abaixo.
+
 ### Pré-requisitos
 - Node.js 18+
-- Conta no Firebase com projeto configurado
-- Chave de serviço do Firebase Admin (`serviceAccountKey.json`)
+- (Opcional, só para login/admin/favoritos/alertas) Conta no Firebase com projeto configurado e a
+  chave de serviço (`serviceAccountKey.json`)
 
 ### Instalação
 
@@ -161,8 +165,8 @@ src/
 # Instale as dependências
 npm install
 
-# Coloque sua chave do Firebase na raiz do projeto
-# (obtenha em: Firebase Console > Configurações do projeto > Contas de serviço)
+# (Opcional — só para login/admin/favoritos/alertas) coloque sua chave do Firebase na raiz do
+# projeto (obtenha em: Firebase Console > Configurações do projeto > Contas de serviço) e
 # renomeie para: serviceAccountKey.json
 ```
 

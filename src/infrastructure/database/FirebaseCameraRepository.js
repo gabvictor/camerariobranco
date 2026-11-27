@@ -31,16 +31,24 @@ class FirebaseCameraRepository extends ICameraRepository {
      * @returns {Promise<Camera[]>}
      */
     async refresh() {
-        const snapshot = await this.db.collection('cameras').get();
-        if (snapshot.empty) {
-            console.warn("[WARN] Coleção 'cameras' no Firestore está vazia.");
-            this._cache = [];
-            return [];
+        try {
+            const snapshot = await this.db.collection('cameras').get();
+            if (snapshot.empty) {
+                console.warn("[WARN] Coleção 'cameras' no Firestore está vazia.");
+                this._cache = [];
+                return [];
+            }
+            // Não forçamos new Camera() aqui para não quebrar com dados incompletos no Firestore
+            this._cache = snapshot.docs.map(doc => doc.data());
+            console.log(`✔ ${this._cache.length} câmeras carregadas do Firestore.`);
+            return this._cache;
+        } catch (error) {
+            // Sem Firestore disponível (ex.: sem serviceAccountKey.json), o site segue com os
+            // dados que a varredura da Prefeitura traz, só sem as sobrescritas salvas no Firestore.
+            console.warn('[CAMERA_REPO] Não foi possível carregar câmeras do Firestore:', error.message);
+            this._cache = this._cache.length ? this._cache : [];
+            return this._cache;
         }
-        // Não forçamos new Camera() aqui para não quebrar com dados incompletos no Firestore
-        this._cache = snapshot.docs.map(doc => doc.data());
-        console.log(`✔ ${this._cache.length} câmeras carregadas do Firestore.`);
-        return this._cache;
     }
 
     /** @returns {Promise<object|null>} */
