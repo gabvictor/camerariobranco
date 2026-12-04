@@ -251,7 +251,12 @@
                     <span>Ponte Metálica (Rio Branco, AC)</span>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="#alagamento" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-1">
+                        <i data-lucide="house" class="w-3.5 h-3.5"></i>
+                        <span>A enchente chega na minha casa?</span>
+                    </a>
+                    <span class="text-slate-300 dark:text-slate-700">•</span>
                     <span id="rio-ultima-leitura" class="font-mono-num font-medium">
                         Atualizando telemetria oficial...
                     </span>
@@ -464,6 +469,44 @@
                 </div>
 
             </div>
+
+            <!-- ─── A enchente chega na minha casa? (mapa carregado só quando a pessoa abre; ver rio-alagamento.js) ─── -->
+            <section id="alagamento" aria-labelledby="alagamento-titulo" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 mb-8">
+                <div class="pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                    <h2 id="alagamento-titulo" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                        A enchente chega na minha casa?
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Marque um ponto no mapa para ver o que os dados do RBGeo, geoportal da Prefeitura de Rio Branco, registram sobre alagamento ali.
+                    </p>
+                </div>
+
+                <ul class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-1 mb-4 list-disc pl-4">
+                    <li>É uma <strong>estimativa, não uma previsão oficial</strong>. Considera o nível do Rio Acre, não enxurradas de igarapés nem a chuva.</li>
+                    <li><strong>Não encontrar nada não quer dizer que o local é seguro.</strong></li>
+                    <li>A conta é feita no seu aparelho, com uma cópia dos dados do RBGeo: o ponto marcado e a sua localização <strong>não são enviados</strong> ao CamRB nem à Prefeitura. As imagens de satélite vêm da Esri, que recebe o pedido da área mostrada. O CamRB é um projeto independente.</li>
+                    <li>Em situação de risco, ligue <a href="tel:199" class="font-bold underline">199 (Defesa Civil)</a>.</li>
+                </ul>
+
+                <button id="alagamento-abrir" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
+                    Abrir o mapa de alagamento
+                </button>
+
+                <div id="alagamento-painel" class="hidden">
+                    <div class="flex flex-wrap items-center gap-3 mb-2">
+                        <button id="alagamento-localizar" type="button" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">
+                            Usar minha localização
+                        </button>
+                        <p id="alagamento-aviso" role="status" aria-live="polite" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300"></p>
+                    </div>
+                    <div id="alagamento-mapa" class="relative z-0 isolate w-full h-96 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900"></div>
+                    <div class="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span id="alagamento-mancha-status" role="status"></span>
+                        <button id="alagamento-recarregar-mancha" type="button" class="hidden underline font-semibold cursor-pointer">Tentar de novo</button>
+                    </div>
+                    <div id="alagamento-resultado" aria-live="polite" class="hidden"></div>
+                </div>
+            </section>
 
             <!-- ─── 2. Séries Históricas e Gráfico de Telemetria ─── -->
             <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 mb-8">
@@ -960,6 +1003,7 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script type="module" src="/script/rio-script.js?v=8"></script>
     <script src="/script/rio-alertas.js?v=1"></script>
+    <script src="/script/rio-alagamento.js?v=2"></script>
 </body>
 
 </html>

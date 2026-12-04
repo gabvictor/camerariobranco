@@ -28,3 +28,7 @@ public/uploads/alertas/**
 
 __pycache__/
 *.pyc
+
+# Cópia dos dados do RBGeo baixada pelo servidor em execução
+public/uploads/rbgeo/
+public/uploads/rbgeo/**

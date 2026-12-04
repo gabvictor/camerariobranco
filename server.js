@@ -36,6 +36,8 @@ const nodeCrypto = require('crypto');
 const CONFIG = require('./src/config/appConfig');
 const { tarpit, verifyAdminPageSession, verifyAuthAllowUnverified, createRateLimiter, isUserAdmin, isVerifiedAdmin, parseCookies } = require('./src/middlewares/security');
 const { getRioBrancoDateStr } = require('./src/utils/dateUtils');
+const { permissionsPolicy } = require('./src/utils/permissionsPolicy');
+const { AlagamentoDataService } = require('./src/infrastructure/services/AlagamentoDataService');
 
 const escapeXml = (unsafe) => {
     if (!unsafe) return '';
@@ -255,7 +257,7 @@ app.use(helmet({
 }));
 
 app.use((req, res, next) => {
-    res.setHeader('Permissions-Policy', 'fullscreen=(self "*"), accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()');
+    res.setHeader('Permissions-Policy', permissionsPolicy(req.path));
     next();
 });
 
@@ -1303,6 +1305,13 @@ const page = (file) => (req, res) => {
     }
 };
 app.get('/rio', page('rio.html'));
+
+// Dados do mapa de alagamento: cópia local das camadas do RBGeo (a baixada fica no volume de uploads)
+const alagamentoDados = new AlagamentoDataService({
+    arquivoInicial: path.join(PUBLIC_FOLDER, 'dados', 'alagamento-rbgeo.json.gz'),
+    arquivoAtualizado: path.join(PUBLIC_FOLDER, 'uploads', 'rbgeo', 'alagamento-rbgeo.json.gz')
+});
+app.get('/api/alagamento/dados', (req, res) => alagamentoDados.responder(req, res));
 app.get('/timelapses', page('timelapses.html'));
 app.get('/contato', page('contato.html'));
 app.get('/novidades', page('novidades.html'));
@@ -1437,6 +1446,7 @@ async function bootstrap() {
     }
     visitors.start();
     rioAcreService.iniciarAtualizacao(); // nível, histórico e previsão sempre em memória: ninguém espera a ANA
+    if (process.env.ALAGAMENTO_ATUALIZAR !== 'false') alagamentoDados.iniciar();
 
     const shutdown = async (signal) => {
         console.log(`\n[${signal}] Salvando métricas e desligando...`);
