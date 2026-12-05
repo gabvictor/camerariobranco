@@ -87,7 +87,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/output.css?v=6">
+    <link rel="stylesheet" href="/css/output.css?v=10">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="/css/global.css?v=6">
@@ -477,16 +477,29 @@
                         A enchente chega na minha casa?
                     </h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Marque um ponto no mapa para ver o que os dados do RBGeo, geoportal da Prefeitura de Rio Branco, registram sobre alagamento ali.
+                        Abra o mapa, toque em cima da casa e veja com que nível do rio há registro de alagamento ali.
                     </p>
                 </div>
 
-                <ul class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-1 mb-4 list-disc pl-4">
-                    <li>É uma <strong>estimativa, não uma previsão oficial</strong>. Considera o nível do Rio Acre, não enxurradas de igarapés nem a chuva.</li>
-                    <li><strong>Não encontrar nada não quer dizer que o local é seguro.</strong></li>
-                    <li>A conta é feita no seu aparelho, com uma cópia dos dados do RBGeo: o ponto marcado e a sua localização <strong>não são enviados</strong> ao CamRB nem à Prefeitura. As imagens de satélite vêm da Esri, que recebe o pedido da área mostrada. O CamRB é um projeto independente.</li>
-                    <li>Em situação de risco, ligue <a href="tel:199" class="font-bold underline">199 (Defesa Civil)</a>.</li>
-                </ul>
+                <div class="grid gap-2 sm:grid-cols-3 mb-3">
+                    <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">É uma estimativa</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">É uma <strong>estimativa, não uma previsão oficial</strong>. Considera o Rio Acre, não enxurradas de igarapés nem a chuva.</p>
+                    </div>
+                    <div class="rounded-lg border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 p-3">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Sem registro? Cuidado</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"><strong>Não encontrar nada não quer dizer que o local é seguro.</strong> Os dados podem ter falhas.</p>
+                    </div>
+                    <div class="rounded-lg border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 p-3">
+                        <p class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Em situação de risco</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Ligue <a href="tel:199" class="font-bold underline">199 (Defesa Civil)</a>. A ligação é gratuita.</p>
+                    </div>
+                </div>
+
+                <details class="mb-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 dark:text-indigo-400">Como funciona e sua privacidade</summary>
+                    <p class="mt-2">A conta é feita no seu aparelho, com uma cópia dos dados do RBGeo, geoportal da Prefeitura de Rio Branco: o ponto marcado e a sua localização <strong>não são enviados</strong> ao CamRB nem à Prefeitura. Os mapas de fundo vêm da Esri, que recebe o pedido da área mostrada. O CamRB é um projeto independente.</p>
+                </details>
 
                 <button id="alagamento-abrir" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
                     Abrir o mapa de alagamento
@@ -497,10 +510,32 @@
                         <button id="alagamento-localizar" type="button" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">
                             Usar minha localização
                         </button>
+                        <button id="alagamento-voltar" type="button" class="hidden px-3 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">← Voltar</button>
+                        <button id="alagamento-cidade" type="button" class="px-3 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">Ver a cidade</button>
+                        <button id="alagamento-tela" type="button" aria-pressed="false" class="px-3 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">Tela cheia</button>
                         <p id="alagamento-aviso" role="status" aria-live="polite" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300"></p>
                     </div>
-                    <div id="alagamento-mapa" class="relative z-0 isolate w-full h-96 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900"></div>
-                    <div class="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div class="mb-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3">
+                        <label class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white cursor-pointer">
+                            <input id="alagamento-simular" type="checkbox" disabled class="w-4 h-4 accent-indigo-600">
+                            Simular uma cheia
+                        </label>
+                        <div id="alagamento-sim-controles" class="hidden mt-2">
+                            <p class="text-sm text-slate-700 dark:text-slate-300">E se o rio chegar a <strong id="alagamento-sim-valor" class="text-lg text-slate-900 dark:text-white"></strong>?</p>
+                            <input id="alagamento-sim-nivel" type="range" min="0" max="0" step="1" value="0" aria-label="Nível simulado do Rio Acre" class="w-full accent-indigo-600 cursor-pointer">
+                            <p id="alagamento-sim-nota" class="text-xs text-slate-600 dark:text-slate-300"></p>
+                            <p class="text-xs font-semibold text-amber-700 dark:text-amber-400 mt-1">Simulação, não é previsão. Casa sem cor não quer dizer segura.</p>
+                        </div>
+                    </div>
+                    <div id="alagamento-mapa" class="relative z-0 isolate w-full h-[28rem] sm:h-[34rem] rounded-xl shadow-sm overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900"></div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-600 dark:text-slate-300">
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#3b82f6"></span>mancha de 2024</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#b91c1c"></span>cota até 15,50 m</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#ea580c"></span>até 17,00 m</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#facc15"></span>acima de 17,00 m</span>
+                        <span>Casas coloridas aparecem de perto. Casa sem cor não quer dizer segura.</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                         <span id="alagamento-mancha-status" role="status"></span>
                         <button id="alagamento-recarregar-mancha" type="button" class="hidden underline font-semibold cursor-pointer">Tentar de novo</button>
                     </div>
@@ -1003,7 +1038,7 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script type="module" src="/script/rio-script.js?v=8"></script>
     <script src="/script/rio-alertas.js?v=1"></script>
-    <script src="/script/rio-alagamento.js?v=2"></script>
+    <script src="/script/rio-alagamento.js?v=9"></script>
 </body>
 
 </html>

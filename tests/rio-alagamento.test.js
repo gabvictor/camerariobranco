@@ -331,3 +331,10 @@ test('geolocalização é liberada só em /rio', () => {
     }
     assert.match(ler('server.js'), /setHeader\('Permissions-Policy', permissionsPolicy\(req\.path\)\)/);
 });
+
+test('simulação: só entram as cotas até o nível escolhido; desligada, entram todas', () => {
+    const casas = [{ cota: 14.05 }, { cota: 15.05 }, { cota: 18.55 }];
+    assert.deepEqual(A.alcancadas(casas, 15.05).map(p => p.cota), [14.05, 15.05]);
+    assert.deepEqual(A.alcancadas(casas, 14), []);
+    assert.equal(A.alcancadas(casas, null).length, 3);
+});
