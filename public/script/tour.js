@@ -8,40 +8,36 @@ export function initTour() {
         if (pathname.includes('/rio')) {
             return [
                 {
-                    element: '#rio-nivel-grande',
-                    popover: {
-                        title: '🌊 Nível em Tempo Real',
-                        description: 'Cota atualizada do Rio Acre medida diretamente pelos sensores telemétricos da CPRM / SGB na Ponte Metálica.',
-                        side: 'bottom',
-                        align: 'center'
-                    }
+                    element: '#guia-nivel',
+                    popover: { title: 'Nível do rio agora', description: 'Leitura da régua na estação Ponte Metálica. Confira sempre o horário da leitura.', side: 'top', align: 'start' }
                 },
                 {
-                    element: '#rio-barra-progresso',
-                    popover: {
-                        title: '📏 Escala e Alertas de Enchente',
-                        description: 'Acompanhe visualmente a distância até a Cota de Alerta (13,50m) e Transbordamento (14,00m).',
-                        side: 'bottom',
-                        align: 'start'
-                    }
+                    element: '#guia-camera',
+                    popover: { title: 'Câmeras do rio', description: 'Imagem ao vivo quando a câmera está no ar. A miniatura abaixo troca de câmera.', side: 'top', align: 'start' }
                 },
                 {
-                    element: '#rio-cam-1426',
-                    popover: {
-                        title: '📹 Câmera da Régua CPRM',
-                        description: 'Transmissão ao vivo focada na régua física da Ponte Metálica para você verificar visualmente a altura da água.',
-                        side: 'top',
-                        align: 'start'
-                    }
+                    element: '#alagamento',
+                    popover: { title: 'A enchente chega na minha casa?', description: 'O botão abre uma página só com o mapa e a história da cheia de 2024.', side: 'top', align: 'start' }
                 },
                 {
-                    element: '#rio-cam-1334',
-                    popover: {
-                        title: '🌉 Passarela Joaquim Macedo',
-                        description: 'Visão panorâmica do leito central do Rio Acre e do centro histórico de Rio Branco.',
-                        side: 'top',
-                        align: 'start'
-                    }
+                    element: '#guia-historico',
+                    popover: { title: 'Histórico do rio', description: 'Escolha o período e acompanhe se o nível está subindo ou descendo.', side: 'top', align: 'start' }
+                },
+                {
+                    element: '#guia-previsao',
+                    popover: { title: 'Previsão', description: 'Estimativa do CamRB. Para decisões de segurança, siga o SGB/CPRM e a Defesa Civil.', side: 'top', align: 'start' }
+                },
+                {
+                    element: '#guia-cotas',
+                    popover: { title: 'Cotas de referência', description: 'Atenção em 12,50 m, alerta em 13,50 m e transbordamento em 14,00 m.', side: 'top', align: 'start' }
+                },
+                {
+                    element: '#alertas-card',
+                    popover: { title: 'Alertas por e-mail', description: 'Opcional: cadastre o e-mail e confirme pelo link recebido.', side: 'top', align: 'start' }
+                },
+                {
+                    element: '#guia-contatos',
+                    popover: { title: 'Em emergência', description: 'Ligue 199 (Defesa Civil).', side: 'top', align: 'start' }
                 }
             ];
         }
@@ -202,6 +198,7 @@ export function initTour() {
 
         const driverInstance = window.driver.js.driver({
             showProgress: true,
+            progressText: '{{current}} de {{total}}',
             animate: true,
             showButtons: ['previous', 'next', 'close'],
             nextBtnText: 'Próximo',
@@ -224,7 +221,8 @@ export function initTour() {
     // Auto-inicia o tour no primeiro acesso do usuário a ESTA tela específica
     let pageSlug = pathname.replace(/^\/+|\/+$/g, '').replace(/\//g, '_') || 'home';
     const pageTourKey = `camrb_tour_seen_${pageSlug}`;
-    if (!localStorage.getItem(pageTourKey)) {
+    // No /rio o passo a passo só abre pelo botão: numa enchente, nada deve cobrir o nível e o 199.
+    if (pageSlug !== 'rio' && !localStorage.getItem(pageTourKey)) {
         setTimeout(() => {
             startTour();
             localStorage.setItem(pageTourKey, 'true');

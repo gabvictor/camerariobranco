@@ -304,12 +304,10 @@ test('a entrega usa gzip quando o navegador aceita', () => {
 
 // ─── Página e cabeçalhos ────────────────────────────────────────────────────
 
-test('/rio tem a seção, o link no topo, os avisos e carrega o script depois do Leaflet', () => {
-    const html = ler('public', 'rio.html');
-    const iLink = html.indexOf('href="#alagamento"');
-    const iSecao = html.indexOf('id="alagamento"');
-    assert.ok(iLink > 0 && iLink < html.indexOf('id="rio-nivel-grande"') && iLink < iSecao);
-    const secao = html.slice(iSecao, html.indexOf('</section>', iSecao));
+test('/minha-casa tem o mapa com os avisos, a cheia de 2024 com fontes, e carrega o script depois do Leaflet', () => {
+    const html = ler('public', 'minha-casa.html');
+    const i = html.indexOf('id="alagamento"');
+    const secao = html.slice(i, html.indexOf('</section>', i));
     assert.match(secao, /A enchente chega na minha casa\?/);
     assert.match(secao, /não uma previsão oficial/);
     assert.match(secao, /não são enviados/);
@@ -317,16 +315,26 @@ test('/rio tem a seção, o link no topo, os avisos e carrega o script depois do
     assert.match(secao, /tel:199/);
     assert.match(secao, /não quer dizer que o local é seguro/);
     assert.match(secao, /id="alagamento-painel" class="hidden"/);
+    assert.match(html, /<body[^>]*data-abrir-mapa/);
+    assert.match(html, /17,89 m em 6 de março/);
+    assert.match(html, /agazetadoacre\.com/);
     assert.match(html, /leaflet\.js[\s\S]*rio-alagamento\.js/);
+    assert.match(ler('server.js'), /app\.get\('\/minha-casa'/);
+});
+
+test('/rio chama a página do mapa, sem carregar o mapa de alagamento nem abas', () => {
+    const html = ler('public', 'rio.html');
+    assert.ok(html.indexOf('href="/minha-casa"') > 0 && html.indexOf('href="/minha-casa"') < html.indexOf('id="rio-nivel-grande"'));
+    assert.doesNotMatch(html, /rio-alagamento\.js|data-painel|rio-abas/);
 });
 
 test('o satélite não pede à Esri zoom sem imagem em Rio Branco', () => {
     assert.match(ler('public', 'script', 'rio-alagamento.js'), /maxNativeZoom: 17/);
 });
 
-test('geolocalização é liberada só em /rio', () => {
-    for (const p of ['/rio', '/rio/', '/RIO']) assert.match(permissionsPolicy(p), /geolocation=\(self\)/);
-    for (const p of ['/', '/mapa', '/rio-acre', '/rio/outra', '/embed/rio', '/api/rio-acre']) {
+test('geolocalização é liberada só em /minha-casa', () => {
+    for (const p of ['/minha-casa', '/minha-casa/', '/MINHA-CASA']) assert.match(permissionsPolicy(p), /geolocation=\(self\)/);
+    for (const p of ['/', '/mapa', '/rio', '/minha-casa/outra', '/rio-acre', '/api/rio-acre']) {
         assert.match(permissionsPolicy(p), /geolocation=\(\)/);
     }
     assert.match(ler('server.js'), /setHeader\('Permissions-Policy', permissionsPolicy\(req\.path\)\)/);
@@ -337,4 +345,24 @@ test('simulação: só entram as cotas até o nível escolhido; desligada, entra
     assert.deepEqual(A.alcancadas(casas, 15.05).map(p => p.cota), [14.05, 15.05]);
     assert.deepEqual(A.alcancadas(casas, 14), []);
     assert.equal(A.alcancadas(casas, null).length, 3);
+});
+
+test('/rio tem o guia: cada link e cada passo aponta para um item que existe na página', () => {
+    const html = ler('public', 'rio.html');
+    const guia = html.slice(html.indexOf('id="guia-rio"'), html.indexOf('</details>', html.indexOf('id="guia-rio"')));
+    const tour = ler('public', 'script', 'tour.js');
+    const passos = tour.slice(tour.indexOf("pathname.includes('/rio')"), tour.indexOf('Página de Timelapses'));
+    const alvos = [...guia.matchAll(/href="#([\w-]+)"/g), ...passos.matchAll(/element: '#([\w-]+)'/g)].map(m => m[1]);
+    assert.ok(alvos.length >= 14);
+    for (const id of alvos) assert.ok(html.includes(`id="${id}"`), id);
+    assert.match(html, /id="start-tour-btn"/);
+    assert.match(html, /driver\.js\.iife\.js/);
+});
+
+
+test('simulação: situa o nível em relação ao começo, ao pico de 2024 e ao recorde de 2015', () => {
+    assert.match(A.descreverNivel(14.05), /primeiras casas/);
+    assert.match(A.descreverNivel(17.55), /0,34 m abaixo do pico de 2024/);
+    assert.match(A.descreverNivel(18.05), /Acima do pico de 2024/);
+    assert.match(A.descreverNivel(18.55), /Acima do recorde de 2015/);
 });

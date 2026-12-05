@@ -24,14 +24,18 @@
     <meta property="og:site_name" content="CamRB">
     <meta property="og:title" content="Nível do Rio Acre Hoje em Rio Branco | CamRB">
     <meta property="og:description" content="Cota atual, previsão, histórico e câmeras ao vivo do Rio Acre em Rio Branco, com dados oficiais da ANA/SGB-CPRM.">
-    <meta property="og:image" content="https://camerasriobranco.com.br/assets/camrb.png">
+    <meta property="og:image" content="https://camerasriobranco.com.br/assets/og-rio.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Nível do Rio Acre em Rio Branco - CamRB">
 
     <!-- Twitter Card -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://camerasriobranco.com.br/rio">
     <meta property="twitter:title" content="Nível do Rio Acre Hoje em Rio Branco | CamRB">
     <meta property="twitter:description" content="Cota atual, previsão, histórico e câmeras ao vivo do Rio Acre em Rio Branco, com dados oficiais da ANA/SGB-CPRM.">
-    <meta property="twitter:image" content="https://camerasriobranco.com.br/assets/camrb.png">
+    <meta property="twitter:image" content="https://camerasriobranco.com.br/assets/og-rio.jpg">
     <meta name="twitter:image:alt" content="Nível do Rio Acre em Rio Branco - CamRB">
 
     <!-- Dados estruturados: página + migalha de pão + perguntas frequentes (mesmo texto visível na seção "Como ler o nível do Rio Acre" mais abaixo) -->
@@ -87,9 +91,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/output.css?v=10">
+    <link rel="stylesheet" href="/css/output.css?v=20">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css">
     <link rel="stylesheet" href="/css/global.css?v=6">
     <script src="/script/theme.js?v=6"></script>
     <!-- Leaflet: só para o mapa de reserva, quando nenhuma câmera do rio está online -->
@@ -167,36 +172,40 @@
     </style>
 </head>
 
-<body class="bg-slate-100/70 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-150 antialiased font-['Inter']">
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300 antialiased font-['Inter']">
 
     <div class="min-h-screen flex flex-col">
         <!-- ─── Institutional Header ─────────────────────────────── -->
-        <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50">
-            <div class="container mx-auto px-4 max-w-6xl">
-                <div class="flex items-center justify-between h-14 sm:h-16 gap-3">
+        <header class="bg-white/95 dark:bg-gray-900/95 border-b border-gray-200/80 dark:border-gray-800 sticky top-0 z-50 backdrop-blur-md shadow-xs">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
                     <!-- Brand + Navigation Links -->
-                    <div class="flex items-center gap-4 sm:gap-6 min-w-0">
-                        <a href="/" class="flex items-center gap-2.5 flex-shrink-0">
-                            <img src="/assets/logos/logo-1-lente-rio.svg" alt="Logo CamRB - Rio Acre" width="40" height="40" class="w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-105 transition-transform">
+                    <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+                        <a href="/" class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 group">
+                            <img src="/assets/logo.svg" alt="Logo CamRB" width="40" height="40" class="w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-105 transition-transform">
                             <div class="leading-tight">
-                                <span class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">CamRB</span>
-                                <span class="text-[10px] text-slate-500 dark:text-slate-400 block -mt-0.5 font-medium">Rio Branco • AC</span>
+                                <div class="text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight">CamRB</div>
+                                <div class="text-[9px] sm:text-[10px] font-medium text-gray-400 dark:text-gray-500 -mt-0.5 hidden xs:block">Rio Branco • AC</div>
                             </div>
                         </a>
 
-                        <!-- Navigation Links (Desktop) -->
-                        <nav class="hidden md:flex items-center gap-1">
-                            <a href="/rio" class="px-3 py-1.5 rounded-md text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-700">
-                                Rio Acre
+                        <!-- Navigation Links with Standardized Colored Icons (Desktop Only) -->
+                        <nav class="hidden md:flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1">
+                            <a href="/rio" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 flex-shrink-0 shadow-xs">
+                                <i data-lucide="waves" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500"></i>
+                                <span>Rio Acre</span>
                             </a>
-                            <a href="/timelapses" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
-                                Timelapses
+                            <a href="/timelapses" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-500"></i>
+                                <span>Timelapses</span>
                             </a>
-                            <a href="/mapa" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
-                                Mapa
+                            <a href="/mapa" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0">
+                                <i data-lucide="map" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500"></i>
+                                <span>Mapa</span>
                             </a>
-                            <a href="/sobre" class="px-3 py-1.5 rounded-md text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
-                                Sobre
+                            <a href="/sobre" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0">
+                                <i data-lucide="info" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500"></i>
+                                <span>Sobre</span>
                             </a>
                         </nav>
                     </div>
@@ -204,35 +213,43 @@
                     <!-- Right Controls -->
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                         <button id="nav-changelog-btn" title="Novidades"
-                            class="relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
-                            <i data-lucide="bell" class="w-4 h-4"></i>
-                            <span id="changelog-badge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-600 rounded-full hidden"></span>
+                            class="relative p-2 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors cursor-pointer">
+                            <i data-lucide="bell" class="w-4 h-4 text-amber-500"></i>
+                            <span id="changelog-badge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full hidden"></span>
                         </button>
 
-                        <button id="toggle-theme" title="Alternar tema claro/escuro"
-                            class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
-                            <i data-lucide="sun" class="w-4 h-4 block dark:hidden text-amber-500"></i>
-                            <i data-lucide="moon" class="w-4 h-4 hidden dark:block text-slate-300"></i>
+                        <button id="start-tour-btn" title="Guia / Ajuda"
+                            class="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors cursor-pointer">
+                            <i data-lucide="help-circle" class="w-4 h-4 text-blue-500"></i>
                         </button>
 
-                        <button id="login-btn" class="logged-out-only hidden px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">
+                        <button id="toggle-theme" title="Alternar tema"
+                            class="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors cursor-pointer">
+                            <i data-lucide="sun" class="w-4 h-4 text-amber-500 block dark:hidden"></i>
+                            <i data-lucide="moon" class="w-4 h-4 text-indigo-400 hidden dark:block"></i>
+                        </button>
+
+                        <!-- Logged Out: Entrar Button -->
+                        <button id="login-btn" class="logged-out-only hidden px-3.5 py-1.5 sm:py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-xs cursor-pointer active:scale-95">
                             Entrar
                         </button>
 
+                        <!-- Admin Dashboard Button -->
                         <a id="nav-admin-btn" href="/dashboard" title="Painel Administrativo"
-                            class="admin-only hidden px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                            class="admin-only hidden px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 shadow-xs">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4 text-amber-500"></i>
                             <span class="hidden sm:inline">Painel</span>
                         </a>
 
+                        <!-- Logged In: Perfil Link & Logout Button -->
                         <a id="nav-profile-btn" href="/perfil" title="Meu Perfil"
-                            class="logged-in-only hidden px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
-                            <i data-lucide="user" class="w-4 h-4"></i>
+                            class="logged-in-only hidden px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                            <i data-lucide="user" class="w-4 h-4 text-indigo-500"></i>
                             <span class="hidden sm:inline">Perfil</span>
                         </a>
 
                         <button id="logout-btn" title="Sair da conta"
-                            class="logged-in-only hidden p-2 rounded-lg border border-rose-200 dark:border-rose-900/40 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer">
+                            class="logged-in-only hidden p-2 rounded-xl bg-gray-100 dark:bg-gray-800 border border-red-200 dark:border-red-900/40 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer">
                             <i data-lucide="log-out" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -241,91 +258,90 @@
         </header>
 
         <!-- ─── Main Content Container ───────────────────────────── -->
-        <main class="flex-grow container mx-auto px-4 py-5 sm:py-6 max-w-6xl">
+        <main class="flex-grow container mx-auto px-4 py-4 max-w-5xl">
             
-            <!-- Breadcrumbs & Status Bar -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                <div class="flex items-center gap-2">
-                    <span class="font-medium text-slate-700 dark:text-slate-300">Estação Hidrométrica 13600002</span>
-                    <span class="text-slate-300 dark:text-slate-700">•</span>
-                    <span>Ponte Metálica (Rio Branco, AC)</span>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="#alagamento" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-1">
-                        <i data-lucide="house" class="w-3.5 h-3.5"></i>
-                        <span>A enchente chega na minha casa?</span>
-                    </a>
-                    <span class="text-slate-300 dark:text-slate-700">•</span>
-                    <span id="rio-ultima-leitura" class="font-mono-num font-medium">
-                        Atualizando telemetria oficial...
-                    </span>
-                    <button id="btn-refresh-telemetry" class="p-1 rounded text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="Recarregar dados">
-                        <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
-                    </button>
-                    <span class="text-slate-300 dark:text-slate-700">•</span>
-                    <button id="btn-share-rio" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer flex items-center gap-1">
-                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                        <span>Compartilhar</span>
-                    </button>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-gray-900 dark:text-white">Nível do Rio Acre em Rio Branco</h1>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="/minha-casa" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-semibold cursor-pointer"><i data-lucide="house" class="w-3.5 h-3.5"></i><span>Minha casa</span></a>
+                    <button id="btn-share-rio" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-semibold cursor-pointer" title="Compartilhar"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Compartilhar</span></button>
+                    <a href="tel:199" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold"><i data-lucide="phone" class="w-3.5 h-3.5"></i><span>199</span></a>
                 </div>
             </div>
+            <div class="flex items-center gap-1.5 mb-3 text-xs text-gray-500 dark:text-gray-400">
+                <span id="rio-ultima-leitura" class="font-mono-num font-medium">Atualizando telemetria oficial...</span>
+                <button id="btn-refresh-telemetry" class="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer" title="Recarregar dados"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+            </div>
+
+            <!-- ─── Guia para quem chega pela primeira vez ─── -->
+            <details id="guia-rio" class="mb-6 rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40">
+                <summary class="cursor-pointer p-4 text-sm sm:text-base font-bold text-gray-900 dark:text-white">Primeira vez aqui? Veja como usar esta página</summary>
+                <div class="px-4 pb-4">
+                    <ul class="space-y-2 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                        <li class="flex gap-2"><span aria-hidden="true">›</span><span><a href="#guia-nivel" class="font-bold text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Nível do rio agora</a>: o número grande é a leitura na régua da estação, não a altura da água na rua. Confira o horário: se aparecer aviso de leitura desatualizada, não trate como atual.</span></li>
+                        <li class="flex gap-2"><span aria-hidden="true">›</span><span><a href="#guia-camera" class="font-bold text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Câmeras</a>: mostram o rio quando estão no ar. Toque na imagem menor para trocar de câmera.</span></li>
+                        <li class="flex gap-2"><span aria-hidden="true">›</span><span><a href="#alagamento" class="font-bold text-indigo-600 dark:text-indigo-400 underline underline-offset-2">A enchente chega na minha casa?</a>: abre uma página só com o mapa: toque na casa, simule uma cheia e veja como foi a de 2024.</span></li>
+                        <li class="flex gap-2"><span aria-hidden="true">›</span><span><a href="#guia-historico" class="font-bold text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Histórico</a>: escolha o período para ver se o rio subiu ou desceu.</span></li>
+                        <li class="flex gap-2"><span aria-hidden="true">›</span><span><a href="#guia-previsao" class="font-bold text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Previsão</a>: é uma estimativa do CamRB, não é um aviso oficial.</span></li>
+                        <li class="flex gap-2"><span aria-hidden="true">›</span><span><a href="#guia-cotas" class="font-bold text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Cotas</a>: atenção em 12,50 m, alerta em 13,50 m e transbordamento em 14,00 m.</span></li>
+                        <li class="flex gap-2"><span aria-hidden="true">›</span><span><a href="#alertas-card" class="font-bold text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Alertas por e-mail</a>: cadastre o e-mail, confirme pelo link recebido e cancele quando quiser.</span></li>
+                        <li class="flex gap-2"><span aria-hidden="true">›</span><span><a href="#guia-contatos" class="font-bold text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Emergência</a>: em situação de risco, ligue 199 (Defesa Civil). Não espere o site atualizar.</span></li>
+                    </ul>
+                    <p class="mt-3 text-xs text-gray-600 dark:text-gray-400">Para o passo a passo na tela, toque no botão <strong>?</strong> no topo.</p>
+                </div>
+            </details>
 
             <!-- Aviso de dados desatualizados ou indisponíveis (preenchido por rio-script.js) -->
             <div id="rio-aviso-dados" role="alert" class="hidden mb-4 p-3 rounded-lg border text-xs sm:text-sm font-medium"></div>
 
             <!-- ─── 1. Monitoramento Principal: Telemetria e Câmeras Ao Vivo ─── -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
                 
                 <!-- Coluna Esquerda: Telemetria Oficial e Régua Hidrométrica (7 cols) -->
-                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
+                <div id="guia-nivel" class="scroll-mt-20 lg:col-span-7 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 sm:p-6 flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+                        <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
                             <span class="uppercase tracking-wider font-semibold text-[11px]">Telemetria Oficial • ANA / CPRM</span>
                             <span class="font-medium">Rede Hidrometeorológica Nacional</span>
                         </div>
 
-                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mb-4">
-                            Nível do Rio Acre em Rio Branco
-                        </h1>
-
                         <!-- Bloco Principal do Nível com Tipografia Tabular -->
-                        <div class="flex flex-wrap items-baseline gap-4 py-2 border-y border-slate-100 dark:border-slate-800/80 mb-4">
-                            <div id="rio-nivel-grande" class="text-5xl sm:text-6xl font-extrabold font-mono-num text-slate-900 dark:text-white tracking-tight">
-                                -- <span class="text-xl font-normal text-slate-400">m</span>
+                        <div class="flex flex-wrap items-baseline gap-4 py-2 border-y border-gray-100 dark:border-gray-700/80 mb-4">
+                            <div id="rio-nivel-grande" data-guia="nivel" class="text-5xl sm:text-6xl font-extrabold font-mono-num text-gray-900 dark:text-white tracking-tight">
+                                -- <span class="text-xl font-normal text-gray-400">m</span>
                             </div>
                             
                             <div class="space-y-1">
-                                <div id="rio-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
-                                    <span>Nível Normal</span>
+                                <div id="rio-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    <span>Carregando...</span>
                                 </div>
-                                <div id="rio-tendencia-badge" class="text-xs text-slate-600 dark:text-slate-400 font-medium flex items-center gap-1">
-                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i> <span>Estável nas últimas horas</span>
+                                <div id="rio-tendencia-badge" class="text-xs text-gray-600 dark:text-gray-400 font-medium flex items-center gap-1">
+                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i> <span>Buscando a última leitura</span>
                                 </div>
                             </div>
                         </div>
 
-                        <p id="rio-mensagem-cidadao" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
-                            Dados oficiais de telemetria hidrológica da ANA/CPRM e acompanhamento da Defesa Civil Municipal.
+                        <p id="rio-mensagem-cidadao" class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-5">
+                            Aguarde: buscando a leitura da estação.
                         </p>
 
                         <!-- Régua Hidrométrica com Escala Física -->
-                        <div class="mb-5 bg-slate-50 dark:bg-slate-950 p-3.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                            <div class="flex items-center justify-between text-xs mb-2">
-                                <span class="font-semibold text-slate-800 dark:text-slate-200">
-                                    Escala de Nível da Régua
+                        <div class="mb-5 bg-gray-50 dark:bg-gray-900 p-3.5 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs mb-2">
+                                <span class="font-semibold text-gray-800 dark:text-gray-200">
+                                    Régua do rio
                                 </span>
-                                <span id="rio-percentual-cota" class="text-[11px] font-mono-num text-slate-600 dark:text-slate-400">
+                                <span id="rio-percentual-cota" class="text-[11px] font-mono-num text-gray-600 dark:text-gray-400">
                                     Calculando margem...
                                 </span>
                             </div>
 
                             <!-- Barra de escala física com faixas de segurança -->
-                            <div class="relative w-full h-4 bg-slate-200 dark:bg-slate-800 rounded overflow-visible my-3 border border-slate-300 dark:border-slate-700">
+                            <div class="relative w-full h-4 bg-gray-200 dark:bg-gray-700 rounded overflow-visible my-3 border border-gray-300 dark:border-gray-600">
                                 <!-- Gradiente de zonas -->
                                 <div class="absolute inset-0 flex rounded overflow-hidden">
-                                    <div style="width: 84.375%;" class="bg-slate-400/40 dark:bg-slate-600/40" title="Faixa Normal (< 13,50m)"></div>
+                                    <div style="width: 84.375%;" class="bg-gray-400/40 dark:bg-gray-600/40" title="Faixa Normal (< 13,50m)"></div>
                                     <div style="width: 3.125%;" class="bg-amber-400/60 dark:bg-amber-500/60" title="Cota de Alerta (13,50m)"></div>
                                     <div style="width: 12.5%;" class="bg-rose-500/60 dark:bg-rose-600/60" title="Transbordamento (14,00m a 16m)"></div>
                                 </div>
@@ -341,72 +357,72 @@
                             </div>
 
                             <!-- Legenda dos Marcos Físicos da Régua -->
-                            <div class="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono-num pt-1">
-                                <span>0 m</span>
-                                <span class="text-slate-700 dark:text-slate-300 font-medium">Faixa Normal</span>
+                            <div class="flex justify-between text-[10px] text-gray-500 dark:text-gray-400 font-mono-num pt-1">
+                                <span class="hidden sm:inline">0 m</span>
+                                <span class="text-gray-700 dark:text-gray-300 font-medium">Faixa Normal</span>
                                 <span class="text-amber-700 dark:text-amber-400 font-semibold">13,50 m (Alerta)</span>
                                 <span class="text-rose-700 dark:text-rose-400 font-semibold">14,00 m (Transbordo)</span>
-                                <span>16 m</span>
+                                <span class="hidden sm:inline">16 m</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Strip Técnico de Indicadores (Sem cards excessivos) -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-gray-100 dark:border-gray-700 text-xs">
                         <div>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Vazão Estimada</span>
-                            <span id="stat-hero-vazao" class="font-mono-num font-bold text-slate-900 dark:text-white text-sm">--</span>
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Vazão (água passando)</span>
+                            <span id="stat-hero-vazao" class="font-mono-num font-bold text-gray-900 dark:text-white text-sm">--</span>
                         </div>
                         <div>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Chuva (última leitura)</span>
-                            <span id="stat-hero-chuva" class="font-mono-num font-bold text-slate-900 dark:text-white text-sm">--</span>
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Chuva (última leitura)</span>
+                            <span id="stat-hero-chuva" class="font-mono-num font-bold text-gray-900 dark:text-white text-sm">--</span>
                         </div>
                         <div>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Margem até Alerta</span>
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Falta para o alerta</span>
                             <span id="stat-hero-distancia" class="font-mono-num font-bold text-emerald-700 dark:text-emerald-400 text-sm">--</span>
                         </div>
                         <div>
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Operador da Estação</span>
-                            <span id="stat-hero-fonte" class="font-semibold text-slate-900 dark:text-white text-xs truncate">ANA / CPRM</span>
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Fonte da leitura</span>
+                            <span id="stat-hero-fonte" class="font-semibold text-gray-900 dark:text-white text-xs truncate">ANA / CPRM</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Coluna Direita: Câmeras Ao Vivo Integradas (5 cols) -->
-                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col justify-between">
+                <div id="guia-camera" class="scroll-mt-20 lg:col-span-5 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 flex flex-col justify-between">
                     <!-- Com o bloqueio ligado o servidor mostra este aviso no lugar das câmeras (data-cb-show) e esconde o player (data-cb-hide) -->
-                    <div id="aviso-cameras-rio" data-cb-show style="display:none" role="note" class="rounded-lg border border-red-300 dark:border-red-800/60 bg-red-50 dark:bg-red-950/30 p-4 sm:p-5 text-slate-800 dark:text-slate-100">
+                    <div id="aviso-cameras-rio" data-cb-show style="display:none" role="note" class="rounded-lg border border-red-300 dark:border-red-800/60 bg-red-50 dark:bg-red-950/30 p-4 sm:p-5 text-gray-800 dark:text-gray-100">
                         <div class="flex items-center gap-2 mb-2">
                             <i data-lucide="video-off" class="w-5 h-5 text-red-600 dark:text-red-400"></i>
                             <p class="font-bold text-sm sm:text-base">Imagens das câmeras suspensas</p>
                         </div>
                         <p class="text-xs sm:text-sm leading-relaxed">O acesso às imagens das câmeras está bloqueado neste site porque o assunto está sendo apurado em uma investigação. Enquanto ela durar, nenhuma imagem de câmera será exibida aqui, nem as câmeras do rio.</p>
                         <p class="text-xs sm:text-sm leading-relaxed mt-2">O CamRB é um projeto independente e <strong>não tem nenhum envolvimento com a Prefeitura de Rio Branco</strong>. Estamos abertos a prestar qualquer esclarecimento: escreva para <a href="mailto:suportecamrb@gmail.com" class="underline font-semibold">suportecamrb@gmail.com</a> ou envie uma mensagem direta no <a href="https://www.instagram.com/gabv_ctor/" target="_blank" rel="noopener noreferrer" class="underline font-semibold">Instagram</a>.</p>
-                        <p class="text-xs mt-2 text-slate-600 dark:text-slate-300">A medição do nível do Rio Acre, ao lado, continua normal.</p>
+                        <p class="text-xs mt-2 text-gray-600 dark:text-gray-300">A medição do nível do Rio Acre, ao lado, continua normal.</p>
                     </div>
                     <div data-cb-hide>
                         <!-- Seletor de Câmeras em Barra de Abas Compacta -->
-                        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
-                            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-xs">
-                                <button id="tab-cam-1334" class="px-2.5 py-1 rounded font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition-colors cursor-pointer flex items-center gap-1.5">
-                                    <span>Passarela Joaquim Macedo</span>
+                        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-gray-100 dark:border-gray-700">
+                            <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 p-1 rounded-lg text-xs">
+                                <button id="tab-cam-1334" class="px-2.5 py-1 rounded font-semibold bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-xs transition-colors cursor-pointer flex items-center gap-1.5">
+                                    <span>Passarela<span class="hidden sm:inline"> Joaquim Macedo</span></span>
                                     <span id="tab-cam-1334-badge" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                 </button>
-                                <button id="tab-cam-1426" class="px-2.5 py-1 rounded font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center gap-1.5">
+                                <button id="tab-cam-1426" class="px-2.5 py-1 rounded font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer flex items-center gap-1.5">
                                     <span>Ponte Metálica</span>
                                     <span id="tab-cam-1426-badge" class="text-[9px] font-semibold text-rose-600 dark:text-rose-400">Offline</span>
                                 </button>
-                                <button id="tab-cam-mapa" title="Ver a localização no mapa, mesmo com a câmera ao vivo" class="px-2.5 py-1 rounded font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center gap-1.5">
+                                <button id="tab-cam-mapa" title="Ver a localização no mapa, mesmo com a câmera ao vivo" class="px-2.5 py-1 rounded font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer flex items-center gap-1.5">
                                     <i data-lucide="map-pin" class="w-3 h-3"></i>
                                     <span>Mapa</span>
                                 </button>
                             </div>
 
                             <div class="flex items-center gap-1">
-                                <button id="btn-refresh-hero-cam" class="p-1.5 rounded text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" title="Recarregar imagem">
+                                <button id="btn-refresh-hero-cam" class="p-1.5 rounded text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer" title="Recarregar imagem">
                                     <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
                                 </button>
-                                <a id="hero-camera-full-link" href="/camera/001334" class="p-1.5 rounded text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Ver em tela cheia">
+                                <a id="hero-camera-full-link" href="/camera/001334" class="p-1.5 rounded text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Ver em tela cheia">
                                     <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
                                 </a>
                             </div>
@@ -415,25 +431,25 @@
                         <!-- Detalhes da Câmera Selecionada -->
                         <div class="mb-2">
                             <div class="flex items-center justify-between gap-2">
-                                <h2 id="hero-camera-title" class="font-bold text-sm text-slate-900 dark:text-white">Passarela Joaquim Macedo</h2>
+                                <h2 id="hero-camera-title" class="font-bold text-sm text-gray-900 dark:text-white">Passarela Joaquim Macedo</h2>
                                 <span id="hero-camera-header-status" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     <span>Ao Vivo</span>
                                 </span>
                             </div>
-                            <p id="hero-camera-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Visão panorâmica da curva do Rio Acre (Calçadão da Gameleira)</p>
+                            <p id="hero-camera-subtitle" class="text-xs text-gray-500 dark:text-gray-400">Visão panorâmica da curva do Rio Acre (Calçadão da Gameleira)</p>
                         </div>
 
                         <!-- Viewport do Feed da Câmera -->
-                        <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800">
+                        <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
                             <img id="hero-camera-feed" src="/proxy/camera/001334" alt="Câmera do Rio Acre" onerror="this.src='/assets/offline.png'" class="w-full h-full object-cover">
 
                             <!-- Badges Overlay na Câmera -->
-                            <div class="absolute top-2 left-2 bg-slate-900/90 text-white font-mono-num text-xs font-semibold px-2 py-0.5 rounded border border-white/10">
+                            <div class="absolute top-2 left-2 bg-gray-900/90 text-white font-mono-num text-xs font-semibold px-2 py-0.5 rounded border border-white/10">
                                 <span id="hero-camera-nivel-overlay">--</span>
                             </div>
 
-                            <div id="hero-camera-status-overlay" class="absolute bottom-2 left-2 bg-slate-900/90 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-white/10">
+                            <div id="hero-camera-status-overlay" class="absolute bottom-2 left-2 bg-gray-900/90 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-white/10">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                                 <span>Ao Vivo • Monitoramento Contínuo</span>
                             </div>
@@ -441,7 +457,7 @@
                             <!-- Mapa: aparece sozinho se NENHUMA câmera do rio estiver online, ou a qualquer momento pela aba "Mapa" -->
                             <div id="hero-rio-map-fallback" style="display:none" class="absolute inset-0">
                                 <div id="hero-rio-map" class="w-full h-full"></div>
-                                <div class="absolute top-2 left-2 bg-slate-900/90 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-white/10 pointer-events-none">
+                                <div class="absolute top-2 left-2 bg-gray-900/90 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-white/10 pointer-events-none">
                                     <span id="hero-rio-map-badge-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                                     <span id="hero-rio-map-label">Câmeras fora do ar • Localização aproximada</span>
                                 </div>
@@ -450,190 +466,126 @@
                     </div>
 
                     <!-- Barra de Alternância Rápida da Outra Câmera -->
-                    <div data-cb-hide id="hero-camera-secondary-thumb" class="mt-3 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer flex items-center justify-between">
+                    <div data-cb-hide id="hero-camera-secondary-thumb" class="mt-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-700 transition-colors cursor-pointer flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <div class="relative w-12 h-8 rounded bg-black flex-shrink-0 overflow-hidden border border-slate-300 dark:border-slate-700">
+                            <div class="relative w-12 h-8 rounded bg-black flex-shrink-0 overflow-hidden border border-gray-300 dark:border-gray-600">
                                 <img id="hero-thumb-img" src="/proxy/camera/001426" alt="Outra câmera" onerror="this.src='/assets/offline.png'" class="w-full h-full object-cover">
                                 <span id="hero-thumb-indicator" class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                             </div>
                             <div>
-                                <div class="text-[11px] font-semibold text-slate-900 dark:text-white flex items-center gap-1.5" id="hero-thumb-title-container">
+                                <div class="text-[11px] font-semibold text-gray-900 dark:text-white flex items-center gap-1.5" id="hero-thumb-title-container">
                                     <span id="hero-thumb-title">Ponte Metálica</span>
                                     <span id="hero-thumb-status-badge" class="px-1 py-0.2 rounded text-[9px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40">Offline</span>
                                 </div>
-                                <div class="text-[10px] text-slate-500 dark:text-slate-400" id="hero-thumb-subtitle">Câmera offline • Clique para alternar</div>
+                                <div class="text-[10px] text-gray-500 dark:text-gray-400" id="hero-thumb-subtitle">Câmera offline • Clique para alternar</div>
                             </div>
                         </div>
-                        <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-slate-400 mr-1"></i>
+                        <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-gray-400 mr-1"></i>
                     </div>
                 </div>
 
             </div>
 
-            <!-- ─── A enchente chega na minha casa? (mapa carregado só quando a pessoa abre; ver rio-alagamento.js) ─── -->
-            <section id="alagamento" aria-labelledby="alagamento-titulo" class="scroll-mt-20 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 mb-8">
-                <div class="pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
-                    <h2 id="alagamento-titulo" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                        A enchente chega na minha casa?
-                    </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Abra o mapa, toque em cima da casa e veja com que nível do rio há registro de alagamento ali.
-                    </p>
+            <!-- ─── Chamada para a página do mapa de alagamento ─── -->
+            <section id="alagamento" aria-labelledby="alagamento-chamada" class="scroll-mt-20 rounded-xl border border-indigo-300 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40 p-4 sm:p-5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 id="alagamento-chamada" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">A enchente chega na minha casa?</h2>
+                    <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300">Abra o mapa, toque na sua casa e conheça a cheia de 2024.</p>
                 </div>
-
-                <div class="grid gap-2 sm:grid-cols-3 mb-3">
-                    <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3">
-                        <p class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">É uma estimativa</p>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">É uma <strong>estimativa, não uma previsão oficial</strong>. Considera o Rio Acre, não enxurradas de igarapés nem a chuva.</p>
-                    </div>
-                    <div class="rounded-lg border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 p-3">
-                        <p class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Sem registro? Cuidado</p>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"><strong>Não encontrar nada não quer dizer que o local é seguro.</strong> Os dados podem ter falhas.</p>
-                    </div>
-                    <div class="rounded-lg border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 p-3">
-                        <p class="text-sm font-bold text-slate-900 dark:text-white mb-0.5">Em situação de risco</p>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Ligue <a href="tel:199" class="font-bold underline">199 (Defesa Civil)</a>. A ligação é gratuita.</p>
-                    </div>
-                </div>
-
-                <details class="mb-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <summary class="cursor-pointer font-semibold text-indigo-600 dark:text-indigo-400">Como funciona e sua privacidade</summary>
-                    <p class="mt-2">A conta é feita no seu aparelho, com uma cópia dos dados do RBGeo, geoportal da Prefeitura de Rio Branco: o ponto marcado e a sua localização <strong>não são enviados</strong> ao CamRB nem à Prefeitura. Os mapas de fundo vêm da Esri, que recebe o pedido da área mostrada. O CamRB é um projeto independente.</p>
-                </details>
-
-                <button id="alagamento-abrir" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
-                    Abrir o mapa de alagamento
-                </button>
-
-                <div id="alagamento-painel" class="hidden">
-                    <div class="flex flex-wrap items-center gap-3 mb-2">
-                        <button id="alagamento-localizar" type="button" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">
-                            Usar minha localização
-                        </button>
-                        <button id="alagamento-voltar" type="button" class="hidden px-3 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">← Voltar</button>
-                        <button id="alagamento-cidade" type="button" class="px-3 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">Ver a cidade</button>
-                        <button id="alagamento-tela" type="button" aria-pressed="false" class="px-3 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">Tela cheia</button>
-                        <p id="alagamento-aviso" role="status" aria-live="polite" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300"></p>
-                    </div>
-                    <div class="mb-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3">
-                        <label class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white cursor-pointer">
-                            <input id="alagamento-simular" type="checkbox" disabled class="w-4 h-4 accent-indigo-600">
-                            Simular uma cheia
-                        </label>
-                        <div id="alagamento-sim-controles" class="hidden mt-2">
-                            <p class="text-sm text-slate-700 dark:text-slate-300">E se o rio chegar a <strong id="alagamento-sim-valor" class="text-lg text-slate-900 dark:text-white"></strong>?</p>
-                            <input id="alagamento-sim-nivel" type="range" min="0" max="0" step="1" value="0" aria-label="Nível simulado do Rio Acre" class="w-full accent-indigo-600 cursor-pointer">
-                            <p id="alagamento-sim-nota" class="text-xs text-slate-600 dark:text-slate-300"></p>
-                            <p class="text-xs font-semibold text-amber-700 dark:text-amber-400 mt-1">Simulação, não é previsão. Casa sem cor não quer dizer segura.</p>
-                        </div>
-                    </div>
-                    <div id="alagamento-mapa" class="relative z-0 isolate w-full h-[28rem] sm:h-[34rem] rounded-xl shadow-sm overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900"></div>
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-600 dark:text-slate-300">
-                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#3b82f6"></span>mancha de 2024</span>
-                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#b91c1c"></span>cota até 15,50 m</span>
-                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#ea580c"></span>até 17,00 m</span>
-                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#facc15"></span>acima de 17,00 m</span>
-                        <span>Casas coloridas aparecem de perto. Casa sem cor não quer dizer segura.</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                        <span id="alagamento-mancha-status" role="status"></span>
-                        <button id="alagamento-recarregar-mancha" type="button" class="hidden underline font-semibold cursor-pointer">Tentar de novo</button>
-                    </div>
-                    <div id="alagamento-resultado" aria-live="polite" class="hidden"></div>
-                </div>
+                <a href="/minha-casa" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold whitespace-nowrap"><i data-lucide="house" class="w-4 h-4"></i><span>Ver minha casa no mapa</span></a>
             </section>
 
             <!-- ─── 2. Séries Históricas e Gráfico de Telemetria ─── -->
-            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 mb-8">
+            <div id="guia-historico" class="scroll-mt-20 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4">
                 <!-- Cabeçalho da Seção com Toolbar de Períodos -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-gray-100 dark:border-gray-700">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                                Séries Históricas de Oscilação do Rio
+                            <h2 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+                                Como o rio variou
                             </h2>
-                            <span id="chart-period-badge" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            <span id="chart-period-badge" class="px-2 py-0.5 rounded text-[11px] font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
                                 Últimas 24 Horas
                             </span>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Leituras telemétricas horárias e consolidação diária oficial da estação Ponte Metálica
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            Escolha o período para ver se o rio subiu ou desceu.
                         </p>
                     </div>
 
                     <!-- Toolbar de Períodos (24h, 7D, 15D, 30D, 90D, 1 Ano) -->
-                    <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs font-medium self-start sm:self-auto border border-slate-200 dark:border-slate-700">
-                        <button class="unified-periodo-btn px-2.5 py-1 rounded font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition-colors cursor-pointer" data-period="24h">
+                    <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 p-0.5 rounded-lg text-xs font-medium self-start sm:self-auto border border-gray-200 dark:border-gray-600">
+                        <button class="unified-periodo-btn px-2.5 py-1 rounded font-semibold bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-xs transition-colors cursor-pointer" data-period="24h">
                             24h
                         </button>
-                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-period="7">
+                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer" data-period="7">
                             7 Dias
                         </button>
-                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-period="15">
+                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer" data-period="15">
                             15 Dias
                         </button>
-                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-period="30">
+                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer" data-period="30">
                             30 Dias
                         </button>
-                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-period="90">
+                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer" data-period="90">
                             90 Dias
                         </button>
-                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-period="365">
+                        <button class="unified-periodo-btn px-2.5 py-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer" data-period="365">
                             1 Ano
                         </button>
                     </div>
                 </div>
 
                 <!-- Métricas Resumidas do Período -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800 text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 mb-4 border-b border-gray-100 dark:border-gray-700 text-xs">
                     <div>
-                        <span class="text-slate-500 dark:text-slate-400 block text-[11px]">Média do Período</span>
-                        <span id="stat-chart-media" class="font-mono-num font-bold text-slate-900 dark:text-white text-base">--</span>
+                        <span class="text-gray-500 dark:text-gray-400 block text-[11px]">Média no período</span>
+                        <span id="stat-chart-media" class="font-mono-num font-bold text-gray-900 dark:text-white text-base">--</span>
                     </div>
                     <div>
-                        <span class="text-slate-500 dark:text-slate-400 block text-[11px]">Nível Máximo Registrado</span>
+                        <span class="text-gray-500 dark:text-gray-400 block text-[11px]">Maior nível</span>
                         <span id="stat-chart-max" class="font-mono-num font-bold text-indigo-600 dark:text-indigo-400 text-base">--</span>
                     </div>
                     <div>
-                        <span class="text-slate-500 dark:text-slate-400 block text-[11px]">Nível Mínimo Registrado</span>
+                        <span class="text-gray-500 dark:text-gray-400 block text-[11px]">Menor nível</span>
                         <span id="stat-chart-min" class="font-mono-num font-bold text-emerald-600 dark:text-emerald-400 text-base">--</span>
                     </div>
                     <div>
-                        <span class="text-slate-500 dark:text-slate-400 block text-[11px]">Variação Total</span>
-                        <span id="stat-chart-var" class="font-mono-num font-bold text-slate-900 dark:text-white text-base">--</span>
+                        <span class="text-gray-500 dark:text-gray-400 block text-[11px]">Quanto mudou</span>
+                        <span id="stat-chart-var" class="font-mono-num font-bold text-gray-900 dark:text-white text-base">--</span>
                     </div>
                 </div>
 
                 <!-- Canvas do Gráfico -->
-                <div class="relative w-full h-72 sm:h-80">
+                <div class="relative w-full h-56 sm:h-64">
                     <canvas id="rio-unified-chart"></canvas>
-                    <div id="rio-unified-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-white/80 dark:bg-slate-900/80 rounded transition-opacity">
+                    <div id="rio-unified-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-white/80 dark:bg-gray-800/80 rounded transition-opacity">
                         <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mb-2"></div>
-                        <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">Carregando dados da estação...</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400 font-medium">Carregando dados da estação...</span>
                     </div>
                 </div>
             </div>
 
             <!-- ─── 3. Previsão Hidrológica & Comparativo Multianual ─── -->
-            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 mb-8">
+            <div id="guia-previsao" class="scroll-mt-20 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4">
                 <!-- Cabeçalho da Previsão -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-gray-100 dark:border-gray-700">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                                Previsão Hidrológica & Diagnóstico Técnico
+                            <h2 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+                                Para onde o rio deve ir (estimativa)
                             </h2>
                             <span id="prev-direcao-badge" class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1">
                                 <i data-lucide="minus" class="w-3 h-3"></i>
                                 <span>Calculando...</span>
                             </span>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                             <span id="prev-aviso">Estimativa a partir do nível já medido a montante e da tendência das últimas 24 h. Não é previsão oficial e não considera chuva prevista.</span>
                         </p>
                     </div>
 
-                    <div class="text-xs font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                    <div class="text-xs font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
                         <span id="prev-risco-texto">Situação: --</span>
                     </div>
@@ -642,101 +594,101 @@
                 <!-- 3 Horizontes de Projeção (24h, 48h, 7 Dias) -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
                     <!-- 24 Horas -->
-                    <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex flex-col justify-between">
                         <div class="flex items-center justify-between text-xs mb-2">
-                            <span class="font-semibold text-slate-700 dark:text-slate-300">Próximas 24 Horas</span>
-                            <span id="prev-24h-delta" class="font-mono-num text-[11px] font-medium text-slate-600 dark:text-slate-400">--</span>
+                            <span class="font-semibold text-gray-700 dark:text-gray-300">Próximas 24 Horas</span>
+                            <span id="prev-24h-delta" class="font-mono-num text-[11px] font-medium text-gray-600 dark:text-gray-400">--</span>
                         </div>
                         <div class="my-1">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Nível Estimado</span>
-                            <div id="prev-24h-nivel" class="text-2xl sm:text-3xl font-bold font-mono-num text-slate-900 dark:text-white">-- m</div>
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Nível Estimado</span>
+                            <div id="prev-24h-nivel" class="text-2xl sm:text-3xl font-bold font-mono-num text-gray-900 dark:text-white">-- m</div>
                         </div>
-                        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono-num">
+                        <div class="pt-2 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400 font-mono-num">
                             <span id="prev-24h-margem">Faixa: --</span>
-                            <span id="prev-24h-tendencia" class="font-sans font-medium text-slate-700 dark:text-slate-300">Estável</span>
+                            <span id="prev-24h-tendencia" class="font-sans font-medium text-gray-700 dark:text-gray-300">Estável</span>
                         </div>
                     </div>
 
                     <!-- 48 Horas -->
-                    <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex flex-col justify-between">
                         <div class="flex items-center justify-between text-xs mb-2">
-                            <span class="font-semibold text-slate-700 dark:text-slate-300">Próximas 48 Horas</span>
-                            <span id="prev-48h-delta" class="font-mono-num text-[11px] font-medium text-slate-600 dark:text-slate-400">--</span>
+                            <span class="font-semibold text-gray-700 dark:text-gray-300">Próximas 48 Horas</span>
+                            <span id="prev-48h-delta" class="font-mono-num text-[11px] font-medium text-gray-600 dark:text-gray-400">--</span>
                         </div>
                         <div class="my-1">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Nível Estimado</span>
-                            <div id="prev-48h-nivel" class="text-2xl sm:text-3xl font-bold font-mono-num text-slate-900 dark:text-white">-- m</div>
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Nível Estimado</span>
+                            <div id="prev-48h-nivel" class="text-2xl sm:text-3xl font-bold font-mono-num text-gray-900 dark:text-white">-- m</div>
                         </div>
-                        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono-num">
+                        <div class="pt-2 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400 font-mono-num">
                             <span id="prev-48h-margem">Faixa: --</span>
-                            <span id="prev-48h-tendencia" class="font-sans font-medium text-slate-700 dark:text-slate-300">Estável</span>
+                            <span id="prev-48h-tendencia" class="font-sans font-medium text-gray-700 dark:text-gray-300">Estável</span>
                         </div>
                     </div>
 
                     <!-- 7 Dias (Semanal) -->
-                    <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex flex-col justify-between">
                         <div class="flex items-center justify-between text-xs mb-2">
-                            <span class="font-semibold text-slate-700 dark:text-slate-300">Cenário 7 Dias (Semanal)</span>
-                            <span id="prev-7d-delta" class="font-mono-num text-[11px] font-medium text-slate-600 dark:text-slate-400">--</span>
+                            <span class="font-semibold text-gray-700 dark:text-gray-300">Cenário 7 Dias (Semanal)</span>
+                            <span id="prev-7d-delta" class="font-mono-num text-[11px] font-medium text-gray-600 dark:text-gray-400">--</span>
                         </div>
                         <div class="my-1">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Tendência Esperada</span>
-                            <div id="prev-7d-nivel" class="text-2xl sm:text-3xl font-bold font-mono-num text-slate-900 dark:text-white">-- m</div>
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Tendência Esperada</span>
+                            <div id="prev-7d-nivel" class="text-2xl sm:text-3xl font-bold font-mono-num text-gray-900 dark:text-white">-- m</div>
                         </div>
-                        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono-num">
+                        <div class="pt-2 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400 font-mono-num">
                             <span id="prev-7d-margem">Faixa: --</span>
-                            <span id="prev-7d-tendencia" class="font-sans font-medium text-slate-700 dark:text-slate-300">Sazonal</span>
+                            <span id="prev-7d-tendencia" class="font-sans font-medium text-gray-700 dark:text-gray-300">Sazonal</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Parecer Técnico Hidrológico Oficial -->
-                <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border-l-4 border-indigo-600 border border-slate-200 dark:border-slate-800 mb-6">
-                    <span class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider block mb-1">
+                <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border-l-4 border-indigo-600 border border-gray-200 dark:border-gray-700 mb-6">
+                    <span class="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider block mb-1">
                         Leitura automática da tendência
                     </span>
-                    <p id="prev-diagnostico" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <p id="prev-diagnostico" class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
                         Calculando a tendência a partir das leituras recentes da estação...
                     </p>
                 </div>
 
                 <!-- Comparativo Multianual & Climatologia Sazonal -->
                 <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
                         Comparativo com valores de referência
                     </h3>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Nível Atual (Real)</span>
-                            <div id="comp-hoje" class="text-base sm:text-lg font-bold font-mono-num text-slate-900 dark:text-white mt-0.5">-- m</div>
-                            <span class="text-[10px] text-slate-400">Ponte Metálica</span>
+                        <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Nível Atual (Real)</span>
+                            <div id="comp-hoje" class="text-base sm:text-lg font-bold font-mono-num text-gray-900 dark:text-white mt-0.5">-- m</div>
+                            <span class="text-[10px] text-gray-400">Ponte Metálica</span>
                         </div>
 
-                        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block" id="comp-label-mes">Média Histórica</span>
+                        <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block" id="comp-label-mes">Média Histórica</span>
                             <div id="comp-media-mes" class="text-base sm:text-lg font-bold font-mono-num text-indigo-600 dark:text-indigo-400 mt-0.5">-- m</div>
-                            <div id="comp-desvio-mes" class="text-[10px] font-mono-num font-medium text-slate-500 dark:text-slate-400 mt-0.5">--</div>
+                            <div id="comp-desvio-mes" class="text-[10px] font-mono-num font-medium text-gray-500 dark:text-gray-400 mt-0.5">--</div>
                         </div>
 
-                        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Menor nível</span>
+                        <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Menor nível</span>
                             <div class="text-base sm:text-lg font-bold font-mono-num text-rose-600 dark:text-rose-400 mt-0.5">1,21 m</div>
-                            <span class="text-[10px] text-slate-400">28/09/2022 (menor da telemetria 2021-2025)</span>
+                            <span class="text-[10px] text-gray-400">28/09/2022 (menor da telemetria 2021-2025)</span>
                         </div>
 
-                        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">Cheia Recorde</span>
+                        <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Cheia Recorde</span>
                             <div class="text-base sm:text-lg font-bold font-mono-num text-blue-600 dark:text-blue-400 mt-0.5">18,41 m</div>
-                            <span class="text-[10px] text-slate-400">04/03/2015 (Maior enchente)</span>
+                            <span class="text-[10px] text-gray-400">04/03/2015 (Maior enchente)</span>
                         </div>
                     </div>
 
                     <!-- Climatologia dos 12 Meses (Ciclo Hidrológico de Rio Branco) -->
-                    <div class="bg-slate-50 dark:bg-slate-950 rounded-lg p-3.5 border border-slate-200 dark:border-slate-800">
-                        <div class="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 font-semibold mb-2.5">
+                    <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3.5 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between text-xs text-gray-700 dark:text-gray-300 font-semibold mb-2.5">
                             <span>Ciclo Hidrológico Médio Mensal em Rio Branco</span>
-                            <span class="text-[10px] text-slate-400 font-normal">Média de 2021-2025 (telemetria ANA)</span>
+                            <span class="text-[10px] text-gray-400 font-normal">Média de 2021-2025 (telemetria ANA)</span>
                         </div>
                         <div id="prev-climatologia-grid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 text-center">
                             <!-- Inserido dinamicamente via JS -->
@@ -746,61 +698,61 @@
             </div>
 
             <!-- ─── 4. Cotas Oficiais e Bairros Atingidos ─── -->
-            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 mb-8">
-                <div class="pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                        Cotas Oficiais de Segurança e Emergência
+            <div id="guia-cotas" class="scroll-mt-20 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4">
+                <div class="pb-3 mb-4 border-b border-gray-100 dark:border-gray-700">
+                    <h2 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+                        O que significa cada nível
                     </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                         Parâmetros estabelecidos pelo Plano Municipal de Contingência da Defesa Civil de Rio Branco
                     </p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                    <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
                         <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">
                             Faixa de Normalidade (&lt; 13,50 m)
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
                             O rio escoa confortavelmente dentro da calha. Atividades normais de navegação, captação de água e sem impacto para as áreas urbanas.
                         </p>
                     </div>
 
-                    <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
                         <div class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-1">
                             Cota de Alerta (13,50 m)
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
                             A Defesa Civil Municipal entra em regime de prontidão 24h. Vistorias nas áreas de risco e preparação preventiva de abrigos.
                         </p>
                     </div>
 
-                    <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
                         <div class="text-xs font-bold text-rose-700 dark:text-rose-400 mb-1">
                             Cota de Transbordamento (14,00 m)
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
                             As águas atingem as primeiras ruas ribeirinhas: <strong>Taquari, Baixada da Habitasa, Cadeia Velha, Ayrton Senna e Seis de Agosto</strong>.
                         </p>
                     </div>
                 </div>
 
-                <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-300">
                     <strong>Registros Históricos Extremos:</strong> Maior cheia: <strong>18,41 m</strong> (março/2015) • Menor nível na telemetria da ANA (2021-2025): <strong>1,21 m</strong> (setembro/2022).
                 </div>
             </div>
 
             <!-- ─── Alertas por e-mail (opcional, com consentimento) ─── -->
-            <div id="alertas-card" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 mb-8">
-                <div class="pb-3 mb-4 border-b border-slate-100 dark:border-slate-800 flex items-start gap-3">
+            <div id="alertas-card" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4">
+                <div class="pb-3 mb-4 border-b border-gray-100 dark:border-gray-700 flex items-start gap-3">
                     <div class="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex-shrink-0">
                         <i data-lucide="bell-ring" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                        <h2 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
                             Receber alertas do rio por e-mail
                         </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                             Opcional e gratuito. Avisamos quando o Rio Acre passar de uma cota. Sem cadastro e sem propaganda.
                         </p>
                     </div>
@@ -810,32 +762,32 @@
 
                 <form id="alertas-form" class="space-y-4" novalidate>
                     <div>
-                        <label for="alertas-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Seu e-mail</label>
+                        <label for="alertas-email" class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Seu e-mail</label>
                         <input id="alertas-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="voce@exemplo.com"
-                            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
 
                     <fieldset>
-                        <legend class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Avisar quando passar de:</legend>
+                        <legend class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">Avisar quando passar de:</legend>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer">
+                            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 cursor-pointer">
                                 <input type="checkbox" name="niveis" value="atencao" class="mt-0.5 accent-indigo-600">
-                                <span class="text-xs text-slate-700 dark:text-slate-300"><strong class="block text-slate-900 dark:text-white">Atenção</strong>12,50 m</span>
+                                <span class="text-xs text-gray-700 dark:text-gray-300"><strong class="block text-gray-900 dark:text-white">Atenção</strong>12,50 m</span>
                             </label>
-                            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer">
+                            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 cursor-pointer">
                                 <input type="checkbox" name="niveis" value="alerta" checked class="mt-0.5 accent-indigo-600">
-                                <span class="text-xs text-slate-700 dark:text-slate-300"><strong class="block text-slate-900 dark:text-white">Alerta</strong>13,50 m</span>
+                                <span class="text-xs text-gray-700 dark:text-gray-300"><strong class="block text-gray-900 dark:text-white">Alerta</strong>13,50 m</span>
                             </label>
-                            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer">
+                            <label class="flex items-start gap-2 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 cursor-pointer">
                                 <input type="checkbox" name="niveis" value="transbordamento" checked class="mt-0.5 accent-indigo-600">
-                                <span class="text-xs text-slate-700 dark:text-slate-300"><strong class="block text-slate-900 dark:text-white">Transbordamento</strong>14,00 m</span>
+                                <span class="text-xs text-gray-700 dark:text-gray-300"><strong class="block text-gray-900 dark:text-white">Transbordamento</strong>14,00 m</span>
                             </label>
                         </div>
                     </fieldset>
 
                     <label class="flex items-start gap-2 cursor-pointer">
                         <input id="alertas-consent" type="checkbox" required class="mt-0.5 accent-indigo-600">
-                        <span class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        <span class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
                             Quero receber por e-mail os alertas do Rio Acre e concordo com o uso do meu e-mail para isso, conforme a
                             <a href="/termos#secao-6" target="_blank" rel="noopener" class="text-indigo-600 dark:text-indigo-400 underline font-semibold">seção 6 dos Termos de Uso</a>.
                             Posso cancelar a qualquer momento pelo link em cada e-mail.
@@ -846,7 +798,7 @@
                         <button id="alertas-submit" type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
                             Quero receber alertas
                         </button>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
                             Você receberá um e-mail para confirmar. Os alertas são automáticos, baseados em dados da ANA, e não substituem a Defesa Civil (199).
                         </p>
                     </div>
@@ -854,54 +806,54 @@
             </div>
 
             <!-- ─── 5. Diretório de Emergência e Resgate 24h ─── -->
-            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 mb-8">
-                <div class="pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            <div id="guia-contatos" class="scroll-mt-20 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4">
+                <div class="pb-3 mb-4 border-b border-gray-100 dark:border-gray-700">
+                    <h2 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
                         Contatos de Emergência e Resgate (24 Horas)
                     </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                         Em situações de alagamento, risco geológico ou necessidade de socorro, ligue gratuitamente:
                     </p>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <a href="tel:199" class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition-colors flex items-center gap-3">
-                        <div class="w-9 h-9 rounded bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-mono-num font-bold text-sm flex items-center justify-center flex-shrink-0">
+                    <a href="tel:199" class="p-3.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 transition-colors flex items-center gap-3">
+                        <div class="w-9 h-9 rounded bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white font-mono-num font-bold text-sm flex items-center justify-center flex-shrink-0">
                             199
                         </div>
                         <div>
-                            <div class="text-xs font-bold text-slate-900 dark:text-white">Defesa Civil</div>
-                            <div class="text-[10px] text-slate-500 dark:text-slate-400">Enchentes & Resgate</div>
+                            <div class="text-xs font-bold text-gray-900 dark:text-white">Defesa Civil</div>
+                            <div class="text-[10px] text-gray-500 dark:text-gray-400">Enchentes & Resgate</div>
                         </div>
                     </a>
 
-                    <a href="tel:193" class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition-colors flex items-center gap-3">
-                        <div class="w-9 h-9 rounded bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-mono-num font-bold text-sm flex items-center justify-center flex-shrink-0">
+                    <a href="tel:193" class="p-3.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 transition-colors flex items-center gap-3">
+                        <div class="w-9 h-9 rounded bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white font-mono-num font-bold text-sm flex items-center justify-center flex-shrink-0">
                             193
                         </div>
                         <div>
-                            <div class="text-xs font-bold text-slate-900 dark:text-white">Bombeiros</div>
-                            <div class="text-[10px] text-slate-500 dark:text-slate-400">Salvamento em Barco</div>
+                            <div class="text-xs font-bold text-gray-900 dark:text-white">Bombeiros</div>
+                            <div class="text-[10px] text-gray-500 dark:text-gray-400">Salvamento em Barco</div>
                         </div>
                     </a>
 
-                    <a href="tel:192" class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition-colors flex items-center gap-3">
-                        <div class="w-9 h-9 rounded bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-mono-num font-bold text-sm flex items-center justify-center flex-shrink-0">
+                    <a href="tel:192" class="p-3.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 transition-colors flex items-center gap-3">
+                        <div class="w-9 h-9 rounded bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white font-mono-num font-bold text-sm flex items-center justify-center flex-shrink-0">
                             192
                         </div>
                         <div>
-                            <div class="text-xs font-bold text-slate-900 dark:text-white">SAMU</div>
-                            <div class="text-[10px] text-slate-500 dark:text-slate-400">Socorro Médico</div>
+                            <div class="text-xs font-bold text-gray-900 dark:text-white">SAMU</div>
+                            <div class="text-[10px] text-gray-500 dark:text-gray-400">Socorro Médico</div>
                         </div>
                     </a>
 
-                    <a href="tel:190" class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition-colors flex items-center gap-3">
-                        <div class="w-9 h-9 rounded bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white font-mono-num font-bold text-sm flex items-center justify-center flex-shrink-0">
+                    <a href="tel:190" class="p-3.5 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 transition-colors flex items-center gap-3">
+                        <div class="w-9 h-9 rounded bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white font-mono-num font-bold text-sm flex items-center justify-center flex-shrink-0">
                             190
                         </div>
                         <div>
-                            <div class="text-xs font-bold text-slate-900 dark:text-white">Polícia Militar</div>
-                            <div class="text-[10px] text-slate-500 dark:text-slate-400">Segurança Pública</div>
+                            <div class="text-xs font-bold text-gray-900 dark:text-white">Polícia Militar</div>
+                            <div class="text-[10px] text-gray-500 dark:text-gray-400">Segurança Pública</div>
                         </div>
                     </a>
                 </div>
@@ -909,9 +861,12 @@
 
         </main>
 
+    <details class="container mx-auto px-4 max-w-6xl mb-10">
+    <summary class="cursor-pointer p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm sm:text-base font-bold text-gray-900 dark:text-white">Entenda o nível do rio e veja as perguntas frequentes</summary>
+    <div class="pt-5">
     <!-- Texto fixo (visível sem JavaScript): explica os números que a página carrega dinamicamente -->
-    <section class="container mx-auto px-4 max-w-4xl mb-10 text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base" aria-labelledby="rio-como-ler">
-        <h2 id="rio-como-ler" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-3">Como ler o nível do Rio Acre</h2>
+    <section class="container mx-auto px-4 max-w-4xl mb-10 text-gray-700 dark:text-gray-300 leading-relaxed text-sm sm:text-base" aria-labelledby="rio-como-ler">
+        <h2 id="rio-como-ler" class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-3">Como ler o nível do Rio Acre</h2>
         <p class="mb-3">O número em destaque é a <strong>cota</strong>: o nível da água lido na estação 13600002 da ANA, em Rio Branco, medido a partir de um zero próprio da estação (não é a altura da água na rua). As referências usadas pelo SGB/CPRM são <strong>12,50 m</strong> (atenção), <strong>13,50 m</strong> (alerta) e <strong>14,00 m</strong> (transbordamento).</p>
         <p class="mb-3">A leitura aparece com a hora em que foi registrada. Se tiver mais de duas horas ou se a ANA não responder, a página avisa que o dado está desatualizado em vez de mostrar um valor como se fosse atual. A seta de tendência compara com o nível de cerca de uma hora antes, e as projeções de 24 e 48 horas usam o nível já medido nas estações rio acima (Capixaba e Xapuri), que antecipa em cerca de um a três dias o que chega a Rio Branco. Elas são estimativas, não previsões oficiais.</p>
         <p class="mb-3">Para entender melhor: <a href="/guias/cotas-do-rio-acre" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">o que são as cotas</a>, <a href="/guias/cheias-e-secas-do-rio-acre" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">como o rio muda ao longo do ano</a>, <a href="/guias/como-funciona-a-estacao-do-rio-acre" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">como a estação funciona</a> e <a href="/guias/o-que-fazer-em-uma-cheia" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">o que fazer em uma cheia</a>. Em situação de risco, ligue para a Defesa Civil: 199.</p>
@@ -919,88 +874,92 @@
 
     <!-- Perguntas frequentes (mesmo texto do FAQPage nos dados estruturados, no <head>) -->
     <section class="container mx-auto px-4 max-w-4xl mb-10" aria-labelledby="rio-faq">
-        <h2 id="rio-faq" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-4">Perguntas frequentes sobre o nível do Rio Acre</h2>
-        <div class="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+        <h2 id="rio-faq" class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-4">Perguntas frequentes sobre o nível do Rio Acre</h2>
+        <div class="space-y-4 text-sm sm:text-base text-gray-700 dark:text-gray-300 leading-relaxed">
             <div>
-                <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Qual é o nível do Rio Acre em Rio Branco agora?</h3>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Qual é o nível do Rio Acre em Rio Branco agora?</h3>
                 <p>O número em destaque no topo desta página é a cota atual, lida na estação 13600002 da ANA/SGB-CPRM (Ponte Metálica), com a hora da leitura. Se o dado estiver com mais de duas horas, a página avisa que está desatualizado em vez de mostrar um valor como se fosse atual.</p>
             </div>
             <div>
-                <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Tem câmera ao vivo do Rio Acre em Rio Branco?</h3>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Tem câmera ao vivo do Rio Acre em Rio Branco?</h3>
                 <p>Sim: a câmera da Passarela Joaquim Macedo e a da Ponte Metálica aparecem nesta página, com alternância entre as duas. Quando as duas estão fora do ar, um mapa de localização aproximada aparece no lugar.</p>
             </div>
             <div>
-                <h3 class="font-semibold text-slate-900 dark:text-white mb-1">O que significam as cotas de atenção, alerta e transbordamento do Rio Acre?</h3>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-1">O que significam as cotas de atenção, alerta e transbordamento do Rio Acre?</h3>
                 <p>São três níveis de referência do SGB/CPRM para a bacia do Rio Acre em Rio Branco: atenção em 12,50 m, alerta em 13,50 m e transbordamento em 14,00 m. Veja o guia completo em <a href="/guias/cotas-do-rio-acre" class="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Cotas do Rio Acre</a>.</p>
             </div>
             <div>
-                <h3 class="font-semibold text-slate-900 dark:text-white mb-1">De onde vêm os dados do nível do rio mostrados no CamRB?</h3>
+                <h3 class="font-semibold text-gray-900 dark:text-white mb-1">De onde vêm os dados do nível do rio mostrados no CamRB?</h3>
                 <p>Da telemetria oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e do Serviço Geológico do Brasil (SGB, antigo CPRM), estação 13600002. O CamRB é um projeto independente e não substitui os alertas oficiais; em situação de risco, ligue para a Defesa Civil (199).</p>
             </div>
         </div>
     </section>
+    </div>
+    </details>
 
         <div id="global-footer"></div>
 
         <!-- Mobile Bottom Navigation Bar -->
-        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-around items-center px-1 py-1 pb-safe">
-            <a href="/" class="nav-item flex flex-col items-center justify-center p-1 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-1 text-center min-h-[48px]">
-                <i data-lucide="home" class="w-4 h-4"></i>
-                <span class="text-[10px] font-medium mt-0.5">Início</span>
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-gray-200 dark:border-gray-800 flex justify-around items-center px-1 py-1 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-safe">
+            <a href="/" class="nav-item flex flex-col items-center justify-center p-1.5 rounded-xl text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-1 text-center min-h-[48px]">
+                <i data-lucide="home" class="w-5 h-5 text-indigo-500"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Início</span>
             </a>
-            <a href="/rio" class="nav-item active flex flex-col items-center justify-center p-1 text-indigo-600 dark:text-indigo-400 font-semibold flex-1 text-center min-h-[48px]">
-                <i data-lucide="waves" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
-                <span class="text-[10px] mt-0.5">Rio Acre</span>
+            <a href="/rio" class="nav-item active flex flex-col items-center justify-center p-1.5 rounded-xl text-blue-600 dark:text-blue-400 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex-1 text-center min-h-[48px]">
+                <i data-lucide="waves" class="w-5 h-5 text-blue-500"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Rio Acre</span>
             </a>
-            <a href="/?busca=1" class="nav-item flex flex-col items-center justify-center p-1 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-1 text-center min-h-[48px]">
-                <i data-lucide="search" class="w-4 h-4"></i>
-                <span class="text-[10px] font-medium mt-0.5">Busca</span>
+            <a href="/?busca=1" class="nav-item flex flex-col items-center justify-center p-1.5 rounded-xl text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-1 text-center min-h-[48px]">
+                <div class="p-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                    <i data-lucide="search" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                </div>
+                <span class="text-[10px] font-semibold mt-0.5">Busca</span>
             </a>
-            <a href="/timelapses" class="nav-item flex flex-col items-center justify-center p-1 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-1 text-center min-h-[48px]">
-                <i data-lucide="clock" class="w-4 h-4"></i>
-                <span class="text-[10px] font-medium mt-0.5">Timelapses</span>
+            <a href="/timelapses" class="nav-item flex flex-col items-center justify-center p-1.5 rounded-xl text-gray-500 dark:text-gray-400 flex-1 text-center min-h-[48px]">
+                <i data-lucide="clock" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
+                <span class="text-[10px] mt-0.5">Timelapses</span>
             </a>
-            <a href="/mapa" class="nav-item flex flex-col items-center justify-center p-1 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-1 text-center min-h-[48px]">
-                <i data-lucide="map" class="w-4 h-4"></i>
-                <span class="text-[10px] font-medium mt-0.5">Mapa</span>
+            <a href="/mapa" class="nav-item flex flex-col items-center justify-center p-1.5 rounded-xl text-gray-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex-1 text-center min-h-[48px]">
+                <i data-lucide="map" class="w-5 h-5 text-emerald-500"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Mapa</span>
             </a>
         </nav>
     </div>
 
     <!-- Modal de Compartilhamento -->
-    <div id="share-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden transition-all duration-200 opacity-0" aria-modal="true" role="dialog">
-        <div id="share-modal-box" class="bg-white dark:bg-slate-900 w-full max-w-md rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+    <div id="share-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-xs hidden transition-all duration-200 opacity-0" aria-modal="true" role="dialog">
+        <div id="share-modal-box" class="bg-white dark:bg-gray-800 w-full max-w-md rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-3">
                 <div class="flex items-center gap-2">
                     <div class="p-1.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-lg">
                         <i data-lucide="waves" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Compartilhar Telemetria</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Nível oficial do Rio Acre em tempo real</p>
+                        <h3 class="font-bold text-sm text-gray-900 dark:text-white">Compartilhar Telemetria</h3>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">Nível oficial do Rio Acre em tempo real</p>
                     </div>
                 </div>
-                <button id="close-share-modal-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                <button id="close-share-modal-btn" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
             <div class="grid grid-cols-3 gap-2 pt-1">
-                <button id="share-whatsapp-btn" class="flex flex-col items-center justify-center p-3 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 text-slate-800 dark:text-slate-200 transition-colors cursor-pointer">
+                <button id="share-whatsapp-btn" class="flex flex-col items-center justify-center p-3 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-gray-200 dark:border-gray-600 hover:border-emerald-300 text-gray-800 dark:text-gray-200 transition-colors cursor-pointer">
                     <div class="w-8 h-8 rounded bg-[#25D366] text-white flex items-center justify-center mb-1">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
                     </div>
                     <span class="text-xs font-semibold">WhatsApp</span>
                 </button>
 
-                <button id="share-telegram-btn" class="flex flex-col items-center justify-center p-3 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950/30 border border-slate-200 dark:border-slate-700 hover:border-sky-300 text-slate-800 dark:text-slate-200 transition-colors cursor-pointer">
+                <button id="share-telegram-btn" class="flex flex-col items-center justify-center p-3 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-sky-50 dark:hover:bg-sky-950/30 border border-gray-200 dark:border-gray-600 hover:border-sky-300 text-gray-800 dark:text-gray-200 transition-colors cursor-pointer">
                     <div class="w-8 h-8 rounded bg-[#0088cc] text-white flex items-center justify-center mb-1">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
                     </div>
                     <span class="text-xs font-semibold">Telegram</span>
                 </button>
 
-                <button id="share-native-btn" class="flex flex-col items-center justify-center p-3 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 text-slate-800 dark:text-slate-200 transition-colors cursor-pointer">
+                <button id="share-native-btn" class="flex flex-col items-center justify-center p-3 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 border border-gray-200 dark:border-gray-600 hover:border-indigo-300 text-gray-800 dark:text-gray-200 transition-colors cursor-pointer">
                     <div class="w-8 h-8 rounded bg-indigo-600 text-white flex items-center justify-center mb-1">
                         <i data-lucide="share" class="w-4 h-4"></i>
                     </div>
@@ -1010,7 +969,7 @@
 
             <!-- Copiar Link -->
             <div class="flex items-center gap-2 pt-1">
-                <input id="share-link-input" type="text" readonly class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-mono-num rounded-lg px-3 py-2 focus:outline-hidden" value="https://camerasriobranco.com.br/rio">
+                <input id="share-link-input" type="text" readonly class="flex-1 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 text-xs font-mono-num rounded-lg px-3 py-2 focus:outline-hidden" value="https://camerasriobranco.com.br/rio">
                 <button id="copy-share-link-btn" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0">
                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                     <span>Copiar</span>
@@ -1025,9 +984,9 @@
                 </button>
             </div>
 
-            <div id="share-qr-section" class="hidden text-center pt-2 pb-1 border-t border-slate-100 dark:border-slate-800 flex flex-col items-center">
-                <img id="share-qr-img" src="" alt="QR Code" class="w-36 h-36 bg-white p-2 rounded-lg border border-slate-200 dark:border-slate-800 mb-1">
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Aponte a câmera para abrir no smartphone</p>
+            <div id="share-qr-section" class="hidden text-center pt-2 pb-1 border-t border-gray-100 dark:border-gray-700 flex flex-col items-center">
+                <img id="share-qr-img" src="" alt="QR Code" class="w-36 h-36 bg-white p-2 rounded-lg border border-gray-200 dark:border-gray-700 mb-1">
+                <p class="text-[11px] text-gray-500 dark:text-gray-400">Aponte a câmera para abrir no smartphone</p>
             </div>
         </div>
     </div>
@@ -1036,9 +995,9 @@
     <script src="/script/share-utils.js?v=2"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script type="module" src="/script/rio-script.js?v=8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+    <script type="module" src="/script/rio-script.js?v=13"></script>
     <script src="/script/rio-alertas.js?v=1"></script>
-    <script src="/script/rio-alagamento.js?v=9"></script>
 </body>
 
 </html>

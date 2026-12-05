@@ -1209,10 +1209,11 @@ app.get('/sitemap.xml', (req, res) => {
 
     // Páginas principais
     const staticPages = [
-        { path: '', changefreq: 'daily', priority: '1.0', img: `${baseUrl}/assets/camrb.png`, title: 'Câmeras Rio Branco Ao Vivo 24h', caption: 'Monitoramento de trânsito e segurança em tempo real em Rio Branco, Acre' },
+        { path: '', changefreq: 'daily', priority: '1.0', img: `${baseUrl}/assets/og-camrb.jpg`, title: 'Câmeras Rio Branco Ao Vivo 24h', caption: 'Monitoramento de trânsito e segurança em tempo real em Rio Branco, Acre' },
         { path: 'rio', changefreq: 'hourly', priority: '0.9', img: imagemDoRio, title: 'Nível do Rio Acre em Tempo Real', caption: 'Telemetria oficial da ANA/CPRM e câmera ao vivo do Rio Acre' },
-        { path: 'timelapses', changefreq: 'daily', priority: '0.8', img: `${baseUrl}/assets/camrb.png`, title: 'Galeria de Timelapses 24h de Rio Branco' },
-        { path: 'mapa', changefreq: 'weekly', priority: '0.8', img: `${baseUrl}/assets/camrb.png`, title: 'Mapa Interativo de Câmeras de Rio Branco' },
+        { path: 'minha-casa', changefreq: 'weekly', priority: '0.9', img: `${baseUrl}/assets/og-minha-casa.jpg`, title: 'A enchente chega na minha casa? Mapa de alagamento de Rio Branco' },
+        { path: 'timelapses', changefreq: 'daily', priority: '0.8', img: `${baseUrl}/assets/og-camrb.jpg`, title: 'Galeria de Timelapses 24h de Rio Branco' },
+        { path: 'mapa', changefreq: 'weekly', priority: '0.8', img: `${baseUrl}/assets/og-camrb.jpg`, title: 'Mapa Interativo de Câmeras de Rio Branco' },
         { path: 'guias', changefreq: 'weekly', priority: '0.8' },
         ...GUIAS.map((g) => ({ path: `guias/${g.slug}`, changefreq: 'monthly', priority: '0.8', lastmod: g.atualizado })),
         { path: 'sobre', changefreq: 'monthly', priority: '0.7' },
@@ -1305,6 +1306,7 @@ const page = (file) => (req, res) => {
     }
 };
 app.get('/rio', page('rio.html'));
+app.get('/minha-casa', page('minha-casa.html'));
 
 // Dados do mapa de alagamento: cópia local das camadas do RBGeo (a baixada fica no volume de uploads)
 const alagamentoDados = new AlagamentoDataService({

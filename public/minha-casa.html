@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="/assets/logos/logo-1-lente-rio.svg" type="image/svg+xml">
+
+    <link rel="icon" href="/assets/icone.png" type="image/png">
+    <link rel="apple-touch-icon" href="/assets/icone.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <title>A enchente chega na minha casa? | Mapa de Rio Branco</title>
+    <meta name="description"
+        content="Veja no mapa se há registro de alagamento perto da sua casa em Rio Branco, simule o nível do Rio Acre e saiba como foi a cheia de 2024.">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <link rel="canonical" href="https://camerasriobranco.com.br/minha-casa">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:url" content="https://camerasriobranco.com.br/minha-casa">
+    <meta property="og:site_name" content="CamRB">
+    <meta property="og:title" content="A enchente chega na minha casa? Veja no mapa">
+    <meta property="og:description" content="Veja no mapa se há registro de alagamento perto da sua casa em Rio Branco, simule o nível do Rio Acre e saiba como foi a cheia de 2024.">
+    <meta property="og:image" content="https://camerasriobranco.com.br/assets/og-minha-casa.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A enchente chega na minha casa? Mapa de alagamento de Rio Branco">
+
+    <!-- Twitter Card -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://camerasriobranco.com.br/minha-casa">
+    <meta property="twitter:title" content="A enchente chega na minha casa? Veja no mapa">
+    <meta property="twitter:description" content="Veja no mapa se há registro de alagamento perto da sua casa em Rio Branco, simule o nível do Rio Acre e saiba como foi a cheia de 2024.">
+    <meta property="twitter:image" content="https://camerasriobranco.com.br/assets/og-minha-casa.jpg">
+    <meta name="twitter:image:alt" content="A enchente chega na minha casa? Mapa de alagamento de Rio Branco">
+
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/output.css?v=20">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/css/global.css?v=6">
+    <script src="/script/theme.js?v=6"></script>
+    <!-- Leaflet: só para o mapa de reserva, quando nenhuma câmera do rio está online -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <style>
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas;
+            font-feature-settings: "tnum" 1;
+        }
+
+        /* Mapa de reserva (quando nenhuma câmera do rio está online): boia piscando sobre o satélite */
+        .rio-buoy-marker {
+            width: 18px; height: 18px; border-radius: 50%;
+            background: #f59e0b; border: 2px solid #fff;
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            animation: rio-buoy-blink 1.4s ease-out infinite;
+        }
+        @keyframes rio-buoy-blink {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); opacity: 1; }
+            70% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); opacity: 0.85; }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); opacity: 1; }
+        }
+        #hero-rio-map { background: #000; }
+        #hero-rio-map .leaflet-control-attribution { font-size: 9px; }
+
+        /* Calibrated Hydrological Gauge Needle */
+        .gauge-needle {
+            position: absolute;
+            top: -10px;
+            transform: translateX(-50%);
+            transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+        }
+        .gauge-needle-badge {
+            background: #0f172a;
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            letter-spacing: -0.02em;
+        }
+        .dark .gauge-needle-badge {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+        .gauge-needle-pin {
+            width: 8px;
+            height: 8px;
+            background: #0f172a;
+            border: 1.5px solid #ffffff;
+            border-radius: 50%;
+        }
+        .dark .gauge-needle-pin {
+            background: #f8fafc;
+            border-color: #0f172a;
+        }
+        .gauge-needle-line {
+            width: 2px;
+            height: 20px;
+            background: #0f172a;
+        }
+        .dark .gauge-needle-line {
+            background: #f8fafc;
+        }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://camerasriobranco.com.br/minha-casa#webpage",
+      "url": "https://camerasriobranco.com.br/minha-casa",
+      "name": "A enchente chega na minha casa? | Mapa de Rio Branco",
+      "description": "Veja no mapa se há registro de alagamento perto da sua casa em Rio Branco, simule o nível do Rio Acre e saiba como foi a cheia de 2024.",
+      "inLanguage": "pt-BR",
+      "isPartOf": {
+        "@id": "https://camerasriobranco.com.br/#website"
+      },
+      "primaryImageOfPage": "https://camerasriobranco.com.br/assets/og-minha-casa.jpg",
+      "about": {
+        "@type": "Place",
+        "name": "Rio Branco, Acre, Brasil"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://camerasriobranco.com.br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Nível do Rio Acre",
+          "item": "https://camerasriobranco.com.br/rio"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "A enchente chega na minha casa?",
+          "item": "https://camerasriobranco.com.br/minha-casa"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300 antialiased font-['Inter']" data-abrir-mapa>
+    <div class="min-h-screen flex flex-col">
+        <!-- ─── Institutional Header ─────────────────────────────── -->
+        <header class="bg-white/95 dark:bg-gray-900/95 border-b border-gray-200/80 dark:border-gray-800 sticky top-0 z-50 backdrop-blur-md shadow-xs">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
+                    <!-- Brand + Navigation Links -->
+                    <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+                        <a href="/" class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 group">
+                            <img src="/assets/logo.svg" alt="Logo CamRB" width="40" height="40" class="w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-105 transition-transform">
+                            <div class="leading-tight">
+                                <div class="text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight">CamRB</div>
+                                <div class="text-[9px] sm:text-[10px] font-medium text-gray-400 dark:text-gray-500 -mt-0.5 hidden xs:block">Rio Branco • AC</div>
+                            </div>
+                        </a>
+
+                        <!-- Navigation Links with Standardized Colored Icons (Desktop Only) -->
+                        <nav class="hidden md:flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1">
+                            <a href="/rio" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 flex-shrink-0 shadow-xs">
+                                <i data-lucide="waves" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500"></i>
+                                <span>Rio Acre</span>
+                            </a>
+                            <a href="/timelapses" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-500"></i>
+                                <span>Timelapses</span>
+                            </a>
+                            <a href="/mapa" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0">
+                                <i data-lucide="map" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500"></i>
+                                <span>Mapa</span>
+                            </a>
+                            <a href="/sobre" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 flex-shrink-0">
+                                <i data-lucide="info" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500"></i>
+                                <span>Sobre</span>
+                            </a>
+                        </nav>
+                    </div>
+
+                    <!-- Right Controls -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+
+                        <button id="toggle-theme" title="Alternar tema"
+                            class="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors cursor-pointer">
+                            <i data-lucide="sun" class="w-4 h-4 text-amber-500 block dark:hidden"></i>
+                            <i data-lucide="moon" class="w-4 h-4 text-indigo-400 hidden dark:block"></i>
+                        </button>
+
+                        <!-- Logged Out: Entrar Button -->
+                        <button id="login-btn" class="logged-out-only hidden px-3.5 py-1.5 sm:py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-xs cursor-pointer active:scale-95">
+                            Entrar
+                        </button>
+
+                        <!-- Admin Dashboard Button -->
+                        <a id="nav-admin-btn" href="/dashboard" title="Painel Administrativo"
+                            class="admin-only hidden px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 shadow-xs">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4 text-amber-500"></i>
+                            <span class="hidden sm:inline">Painel</span>
+                        </a>
+
+                        <!-- Logged In: Perfil Link & Logout Button -->
+                        <a id="nav-profile-btn" href="/perfil" title="Meu Perfil"
+                            class="logged-in-only hidden px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                            <i data-lucide="user" class="w-4 h-4 text-indigo-500"></i>
+                            <span class="hidden sm:inline">Perfil</span>
+                        </a>
+
+                        <button id="logout-btn" title="Sair da conta"
+                            class="logged-in-only hidden p-2 rounded-xl bg-gray-100 dark:bg-gray-800 border border-red-200 dark:border-red-900/40 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main class="flex-grow container mx-auto px-4 py-4 max-w-5xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-gray-900 dark:text-white">A enchente chega na minha casa?</h1>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="/rio" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-semibold cursor-pointer"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span>Nível do rio</span></a>
+                    <a href="tel:199" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold"><i data-lucide="phone" class="w-3.5 h-3.5"></i><span>199</span></a>
+                </div>
+            </div>
+
+
+            <ol aria-label="Como usar" class="grid grid-cols-3 gap-2 mb-4">
+                <li class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-2 sm:gap-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-3">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center">1</span>
+                    <span class="text-sm"><strong class="block text-gray-900 dark:text-white">Ache sua casa</strong><span class="hidden sm:block text-xs text-gray-600 dark:text-gray-300">Use "Usar minha localização" ou toque no mapa para aproximar.</span></span>
+                </li>
+                <li class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-2 sm:gap-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-3">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center">2</span>
+                    <span class="text-sm"><strong class="block text-gray-900 dark:text-white">Toque em cima dela</strong><span class="hidden sm:block text-xs text-gray-600 dark:text-gray-300">Com o mapa de perto, toque no telhado da casa.</span></span>
+                </li>
+                <li class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-2 sm:gap-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-3">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center">3</span>
+                    <span class="text-sm"><strong class="block text-gray-900 dark:text-white">Leia o resultado</strong><span class="hidden sm:block text-xs text-gray-600 dark:text-gray-300">Ele mostra com que nível do rio há registro de alagamento ali.</span></span>
+                </li>
+            </ol>
+
+            <!-- ─── A enchente chega na minha casa? (mapa carregado só quando a pessoa abre; ver rio-alagamento.js) ─── -->
+            <section id="alagamento" aria-labelledby="alagamento-titulo" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4">
+                <h2 id="alagamento-titulo" class="sr-only">A enchente chega na minha casa?</h2>
+
+                <button id="alagamento-abrir" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
+                    Abrir o mapa de alagamento
+                </button>
+
+                <div id="alagamento-painel" class="hidden">
+                    <div class="flex flex-wrap items-center gap-3 mb-2">
+                        <button id="alagamento-localizar" type="button" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">
+                            Usar minha localização
+                        </button>
+                        <button id="alagamento-voltar" type="button" class="hidden px-3 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">← Voltar</button>
+                        <button id="alagamento-cidade" type="button" class="px-3 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">Ver a cidade</button>
+                        <button id="alagamento-tela" type="button" aria-pressed="false" class="px-3 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">Tela cheia</button>
+                        <p id="alagamento-aviso" role="status" aria-live="polite" class="text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300"></p>
+                    </div>
+                    <div class="mb-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-3">
+                        <label class="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white cursor-pointer">
+                            <input id="alagamento-simular" type="checkbox" disabled class="w-4 h-4 accent-indigo-600">
+                            Simular uma cheia
+                        </label>
+                        <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">Marque para ver quais casas alagam se o rio subir mais.</p>
+                        <div id="alagamento-sim-controles" class="hidden mt-2">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">E se o rio chegar a <strong id="alagamento-sim-valor" class="text-lg text-gray-900 dark:text-white"></strong>?</p>
+                            <input id="alagamento-sim-nivel" type="range" min="0" max="0" step="1" value="0" aria-label="Nível simulado do Rio Acre" class="w-full accent-indigo-600 cursor-pointer">
+                            <p id="alagamento-sim-contexto" class="text-sm font-semibold text-gray-800 dark:text-gray-200"></p>
+                            <p id="alagamento-sim-hoje" class="text-xs text-gray-600 dark:text-gray-300 mb-1"></p>
+                            <p id="alagamento-sim-nota" class="text-xs text-gray-600 dark:text-gray-300"></p>
+                            <p class="text-xs font-semibold text-amber-700 dark:text-amber-400 mt-1">Simulação, não é previsão. Casa sem cor não quer dizer segura.</p>
+                            <p class="mt-2 text-xs text-gray-600 dark:text-gray-300 leading-relaxed">O número é o nível na <strong>régua do Rio Acre, na Ponte Metálica</strong> (estação 13600002), no centro. <strong>Não é a altura da água na sua rua.</strong> <button id="alagamento-regua" type="button" class="underline font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer">Ver no mapa onde é medido</button></p>
+                        <ul class="mt-2 flex flex-wrap gap-1.5 text-[11px] text-gray-600 dark:text-gray-300">
+                            <li class="rounded-md border border-gray-200 dark:border-gray-600 px-2 py-1"><strong class="text-gray-900 dark:text-white">14,00 m</strong> o rio transborda</li><li class="rounded-md border border-gray-200 dark:border-gray-600 px-2 py-1"><strong class="text-gray-900 dark:text-white">14,05 m</strong> primeiras casas com registro</li><li class="rounded-md border border-gray-200 dark:border-gray-600 px-2 py-1"><strong class="text-gray-900 dark:text-white">17,89 m</strong> pico de 2024</li><li class="rounded-md border border-gray-200 dark:border-gray-600 px-2 py-1"><strong class="text-gray-900 dark:text-white">18,40 m</strong> recorde de 2015</li>
+                        </ul>
+                        <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">14,05 m é a menor cota que os dados têm: em alguns lugares a água pode chegar antes.</p>
+                        </div>
+                    </div>
+                    <div id="alagamento-mapa" class="relative z-0 isolate w-full h-[28rem] sm:h-[34rem] rounded-xl shadow-sm overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-900"></div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-600 dark:text-gray-300">
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#3b82f6"></span>mancha de 2024</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#b91c1c"></span>cota até 15,50 m</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#ea580c"></span>até 17,00 m</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm" style="background:#facc15"></span>acima de 17,00 m</span>
+                        <span>Casas coloridas aparecem de perto. Casa sem cor não quer dizer segura.</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        <span id="alagamento-mancha-status" role="status"></span>
+                        <button id="alagamento-recarregar-mancha" type="button" class="hidden underline font-semibold cursor-pointer">Tentar de novo</button>
+                    </div>
+                    <div id="alagamento-resultado" aria-live="polite" class="hidden"></div>
+                </div>
+
+                <div class="mt-4">
+                <div class="grid gap-2 sm:grid-cols-3 mb-3">
+                    <div class="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-3">
+                        <p class="text-sm font-bold text-gray-900 dark:text-white mb-0.5">É uma estimativa</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">É uma <strong>estimativa, não uma previsão oficial</strong>. Considera o Rio Acre, não enxurradas de igarapés nem a chuva.</p>
+                    </div>
+                    <div class="rounded-lg border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 p-3">
+                        <p class="text-sm font-bold text-gray-900 dark:text-white mb-0.5">Sem registro? Cuidado</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed"><strong>Não encontrar nada não quer dizer que o local é seguro.</strong> Os dados podem ter falhas.</p>
+                    </div>
+                    <div class="rounded-lg border border-rose-300 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 p-3">
+                        <p class="text-sm font-bold text-gray-900 dark:text-white mb-0.5">Em situação de risco</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">Ligue <a href="tel:199" class="font-bold underline">199 (Defesa Civil)</a>. A ligação é gratuita.</p>
+                    </div>
+                </div>
+
+                <details class="mb-4 text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 dark:text-indigo-400">Como funciona e sua privacidade</summary>
+                    <p class="mt-2">A conta é feita no seu aparelho, com uma cópia dos dados do RBGeo, geoportal da Prefeitura de Rio Branco: o ponto marcado e a sua localização <strong>não são enviados</strong> ao CamRB nem à Prefeitura. Os mapas de fundo vêm da Esri, que recebe o pedido da área mostrada. O CamRB é um projeto independente.</p>
+                </details>
+
+                </div>
+            </section>
+
+            <section aria-labelledby="cheia-2024" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                <h2 id="cheia-2024" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-2">A cheia de 2024 em Rio Branco</h2>
+                <p class="mb-3">É a área em azul no mapa. O Rio Acre passou da cota de transbordamento (14,00 m) no fim de fevereiro de 2024, chegou ao pico de <strong>17,89 m em 6 de março</strong>, então a segunda maior marca já registrada na cidade, e por volta de 11 de março já estava abaixo da cota de transbordamento.</p>
+                <p class="mb-2 text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Situação em 6 de março de 2024, segundo a Defesa Civil</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+                    <div class="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-3 text-center">
+                        <p class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">70 mil+</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300">pessoas atingidas</p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-3 text-center">
+                        <p class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">1.051</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300">famílias desabrigadas (mais de 4 mil pessoas)</p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-3 text-center">
+                        <p class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">48</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300">bairros atingidos</p>
+                    </div>
+                    <div class="rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-3 text-center">
+                        <p class="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">23</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300">comunidades rurais atingidas, 7 isoladas</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">São números daquele dia, durante a cheia. O balanço final pode ser diferente.</p>
+            </section>
+
+            <section aria-labelledby="cheias-historicas" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                <h2 id="cheias-historicas" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-2">Outras grandes cheias</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead><tr class="border-b border-gray-200 dark:border-gray-600"><th class="py-1.5 px-2">Ano</th><th class="py-1.5 px-2">Pico em Rio Branco</th><th class="py-1.5 px-2">Observação</th></tr></thead>
+                        <tbody>
+                            <tr><td class="py-1.5 px-2">2015</td><td class="py-1.5 px-2">18,40 m</td><td class="py-1.5 px-2">Recorde, em 4 de março</td></tr>
+                            <tr class="bg-sky-50 dark:bg-sky-950/40 font-bold"><td class="py-1.5 px-2">2024</td><td class="py-1.5 px-2">17,89 m</td><td class="py-1.5 px-2">6 de março (área azul do mapa)</td></tr>
+                            <tr><td class="py-1.5 px-2">2014</td><td class="py-1.5 px-2">17,88 m</td><td class="py-1.5 px-2">2 de março</td></tr>
+                            <tr><td class="py-1.5 px-2">2023</td><td class="py-1.5 px-2">17,72 m</td><td class="py-1.5 px-2">2 de abril</td></tr>
+                            <tr><td class="py-1.5 px-2">1997</td><td class="py-1.5 px-2">17,66 m</td><td class="py-1.5 px-2">14 de março</td></tr>
+                            <tr><td class="py-1.5 px-2">2012</td><td class="py-1.5 px-2">17,64 m</td><td class="py-1.5 px-2">26 de fevereiro</td></tr>
+                            <tr><td class="py-1.5 px-2">1988</td><td class="py-1.5 px-2">17,12 m</td><td class="py-1.5 px-2">17 de fevereiro</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Marcas divulgadas pela Defesa Civil e pela imprensa; o Serviço Geológico do Brasil registra 18,41 m para 2015. Referências: atenção 12,50 m, alerta 13,50 m e transbordamento 14,00 m.</p>
+            </section>
+
+            <section aria-labelledby="o-que-fazer" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 mb-4 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                <h2 id="o-que-fazer" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white mb-2">Se a água estiver chegando</h2>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Ligue <a href="tel:199" class="font-bold underline">199 (Defesa Civil)</a>; em risco de vida, <a href="tel:193" class="font-bold underline">193 (Bombeiros)</a>.</li>
+                    <li>Saia antes de a água entrar e siga a orientação da Defesa Civil.</li>
+                    <li>Desligue a energia só se der para fazer isso em local seco e sem risco.</li>
+                    <li>Leve documentos, remédios e o essencial. Não atravesse água corrente.</li>
+                </ul>
+            </section>
+
+            <details class="mb-4 text-xs text-gray-500 dark:text-gray-400">
+                <summary class="cursor-pointer hover:underline">Fontes dos dados desta página</summary>
+                <div class="mt-2">
+                    <ul class="list-disc pl-5 space-y-1 text-xs">
+                    <li><a href="https://agazetadoacre.com/2024/03/noticias/geral/apos-mais-de-60-mm-de-chuva-em-6h-rio-acre-volta-a-subir-na-capital-e-mais-de-70-mil-pessoas-estao-atingidas-por-cheia" target="_blank" rel="noopener noreferrer" class="underline text-indigo-600 dark:text-indigo-400">A Gazeta do Acre, 6 de março de 2024: pico e pessoas atingidas</a></li>
+                    <li><a href="https://www.correio24horas.com.br/brasil/apos-17-dias-subindo-rio-acre-esta-abaixo-da-cota-de-transbordo-0324" target="_blank" rel="noopener noreferrer" class="underline text-indigo-600 dark:text-indigo-400">Correio, março de 2024: rio abaixo da cota de transbordo</a></li>
+                    <li><a href="https://portalamazonia.com/acre/saiba-quais-foram-as-maiores-enchentes-da-historia-de-rio-branco-desde-1971/" target="_blank" rel="noopener noreferrer" class="underline text-indigo-600 dark:text-indigo-400">Portal Amazônia: maiores enchentes de Rio Branco desde 1971 (até 2023)</a></li>
+                    <li>Mancha de 2024 e cotas das edificações: RBGeo, geoportal da Prefeitura de Rio Branco.</li>
+                </ul>
+                </div>
+            </details>
+        </main>
+        <div id="global-footer"></div>
+    </div>
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-gray-200 dark:border-gray-800 flex justify-around items-center px-1 py-1 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-safe">
+            <a href="/" class="nav-item flex flex-col items-center justify-center p-1.5 rounded-xl text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-1 text-center min-h-[48px]">
+                <i data-lucide="home" class="w-5 h-5 text-indigo-500"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Início</span>
+            </a>
+            <a href="/rio" class="nav-item active flex flex-col items-center justify-center p-1.5 rounded-xl text-blue-600 dark:text-blue-400 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex-1 text-center min-h-[48px]">
+                <i data-lucide="waves" class="w-5 h-5 text-blue-500"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Rio Acre</span>
+            </a>
+            <a href="/?busca=1" class="nav-item flex flex-col items-center justify-center p-1.5 rounded-xl text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-1 text-center min-h-[48px]">
+                <div class="p-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                    <i data-lucide="search" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                </div>
+                <span class="text-[10px] font-semibold mt-0.5">Busca</span>
+            </a>
+            <a href="/timelapses" class="nav-item flex flex-col items-center justify-center p-1.5 rounded-xl text-gray-500 dark:text-gray-400 flex-1 text-center min-h-[48px]">
+                <i data-lucide="clock" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
+                <span class="text-[10px] mt-0.5">Timelapses</span>
+            </a>
+            <a href="/mapa" class="nav-item flex flex-col items-center justify-center p-1.5 rounded-xl text-gray-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex-1 text-center min-h-[48px]">
+                <i data-lucide="map" class="w-5 h-5 text-emerald-500"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Mapa</span>
+            </a>
+        </nav>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/script/rio-alagamento.js?v=12"></script>
+    <script type="module" src="/script/minha-casa.js?v=1"></script>
+</body>
+</html>

@@ -16,6 +16,9 @@
     const PRECISAO_MAXIMA_METROS = 30;
     const ZOOM_MINIMO_TOQUE = 17;
     const ZOOM_SIMULACAO = 15;     // na simulação as casas aparecem um pouco mais de longe
+    const REGUA = [-9.97832916471767, -67.80769043656174]; // Ponte Metálica (local aproximado)
+    const PICO_2024 = 17.89;
+    const RECORDE_2015 = 18.40;
     const PRIMEIRA_COTA = 14.05;  // menor régua que a camada de cotas tem
     const ULTIMA_COTA = 18.55;    // maior régua que a camada de cotas tem
     const CENTRO_INICIAL = [-9.975, -67.81];
@@ -136,6 +139,15 @@
 
     /** Na simulação, só entram as edificações com cota registrada até o nível escolhido. */
     const alcancadas = (poligonos, nivel) => (nivel === null ? poligonos : poligonos.filter(p => p.cota <= nivel));
+
+    /** Situa o nível escolhido na simulação em relação às marcas conhecidas. */
+    function descreverNivel(nivel) {
+        const m = (v) => `${v.toFixed(2).replace('.', ',')} m`;
+        if (nivel <= PRIMEIRA_COTA) return 'Aqui começa: primeiras casas com registro de alagamento.';
+        if (nivel > RECORDE_2015) return `Acima do recorde de 2015 (${m(RECORDE_2015)}).`;
+        if (nivel > PICO_2024) return `Acima do pico de 2024 (${m(PICO_2024)}).`;
+        return `${m(PICO_2024 - nivel)} abaixo do pico de 2024 (${m(PICO_2024)}).`;
+    }
 
     const naMancha = (indice, lat, lon) => (contem(indice.mancha, paraMercator(lat, lon)) ? 'dentro' : 'fora');
 
@@ -271,15 +283,15 @@
     const ESTILOS = {
         perigo: ['bg-rose-50', 'dark:bg-rose-950/40', 'border-rose-300', 'dark:border-rose-800/60'],
         atencao: ['bg-amber-50', 'dark:bg-amber-950/40', 'border-amber-300', 'dark:border-amber-800/60'],
-        incerto: ['bg-slate-50', 'dark:bg-slate-950', 'border-slate-300', 'dark:border-slate-700'],
-        erro: ['bg-slate-50', 'dark:bg-slate-950', 'border-slate-300', 'dark:border-slate-700']
+        incerto: ['bg-gray-50', 'dark:bg-gray-900', 'border-gray-300', 'dark:border-gray-600'],
+        erro: ['bg-gray-50', 'dark:bg-gray-900', 'border-gray-300', 'dark:border-gray-600']
     };
 
     const SELOS = {
         perigo: ['Perigo', 'bg-rose-600'],
         atencao: ['Atenção', 'bg-amber-600'],
-        incerto: ['Sem registro', 'bg-slate-600'],
-        erro: ['Não foi possível consultar', 'bg-slate-600']
+        incerto: ['Sem registro', 'bg-gray-600'],
+        erro: ['Não foi possível consultar', 'bg-gray-600']
     };
 
     function iniciar() {
@@ -304,7 +316,13 @@
         const simValor = document.getElementById('alagamento-sim-valor');
         const simNota = document.getElementById('alagamento-sim-nota');
 
+        const simContexto = document.getElementById('alagamento-sim-contexto');
+        const simHoje = document.getElementById('alagamento-sim-hoje');
+        const botaoRegua = document.getElementById('alagamento-regua');
+
         let nivelSimulado = null;
+        let rioHoje = null;
+        let marcaRegua = null;
         let mapa = null;
         let vistaAnterior = null;
         let casas = null;
@@ -336,18 +354,18 @@
         }
 
         function quadro(rotulo, valor, detalhe) {
-            const caixa = criar('div', 'rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-1 py-2.5 text-center');
+            const caixa = criar('div', 'rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 px-1 py-2.5 text-center');
             caixa.append(
-                criar('p', 'text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400', rotulo),
-                criar('p', 'text-base sm:text-2xl font-extrabold whitespace-nowrap text-slate-900 dark:text-white leading-tight my-0.5', valor),
-                criar('p', 'text-[11px] text-slate-500 dark:text-slate-400', detalhe));
+                criar('p', 'text-[11px] font-semibold uppercase text-gray-500 dark:text-gray-400', rotulo),
+                criar('p', 'text-base sm:text-2xl font-extrabold whitespace-nowrap text-gray-900 dark:text-white leading-tight my-0.5', valor),
+                criar('p', 'text-[11px] text-gray-500 dark:text-gray-400', detalhe));
             return caixa;
         }
 
         function mostrar({ tipo, titulo, resumo, notas, rodape }) {
             const partes = [
                 criar('span', `inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase text-white ${SELOS[tipo][1]}`, SELOS[tipo][0]),
-                criar('p', 'font-bold text-base sm:text-lg text-slate-900 dark:text-white mt-2 mb-3 leading-snug', titulo)
+                criar('p', 'font-bold text-base sm:text-lg text-gray-900 dark:text-white mt-2 mb-3 leading-snug', titulo)
             ];
             if (resumo.cota !== null) {
                 const grade = criar('div', 'grid grid-cols-3 gap-2 mb-3');
@@ -360,12 +378,12 @@
                     quadro('Faltam', ...falta));
                 partes.push(grade);
             }
-            const lista = criar('ul', 'space-y-1.5 list-disc pl-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed');
+            const lista = criar('ul', 'space-y-1.5 list-disc pl-4 text-sm text-gray-700 dark:text-gray-300 leading-relaxed');
             for (const nota of notas) lista.appendChild(criar('li', '', nota));
-            const pe = criar('div', 'mt-3 pt-3 border-t border-slate-300/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2');
+            const pe = criar('div', 'mt-3 pt-3 border-t border-gray-300/70 dark:border-gray-600 flex flex-wrap items-center justify-between gap-2');
             const ligar = criar('a', 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold', 'Ligar 199');
             ligar.href = 'tel:199';
-            pe.append(criar('p', 'text-xs text-slate-600 dark:text-slate-400 flex-1 min-w-[12rem]', rodape.join(' ')), ligar);
+            pe.append(criar('p', 'text-xs text-gray-600 dark:text-gray-400 flex-1 min-w-[12rem]', rodape.join(' ')), ligar);
             partes.push(lista, pe);
             resultado.className = `mt-3 p-4 rounded-xl border-2 ${ESTILOS[tipo].join(' ')}`;
             resultado.dataset.tipo = tipo;
@@ -415,7 +433,7 @@
         }
 
         function telaCheia(ligar) {
-            for (const classe of ['fixed', 'inset-0', 'z-[2000]', 'overflow-y-auto', 'bg-white', 'dark:bg-slate-900', 'p-3']) {
+            for (const classe of ['fixed', 'inset-0', 'z-[2000]', 'overflow-y-auto', 'bg-white', 'dark:bg-gray-800', 'p-3']) {
                 painel.classList.toggle(classe, ligar);
             }
             areaMapa.style.height = ligar ? '75vh' : '';
@@ -460,11 +478,37 @@
             if (nivelSimulado !== null) {
                 simValor.textContent = emMetros(nivelSimulado);
                 simNivel.setAttribute('aria-valuetext', emMetros(nivelSimulado));
+                simContexto.textContent = descreverNivel(nivelSimulado);
+                mostrarHoje();
             }
             desenharCasas();
         }
 
+        function mostrarHoje() {
+            if (!rioHoje) simHoje.textContent = 'Consultando o nível de hoje...';
+            else if (!rioHoje.ok) simHoje.textContent = 'Sem leitura atual confiável do rio para comparar.';
+            else if (nivelSimulado !== null) {
+                const falta = nivelSimulado - rioHoje.metros;
+                simHoje.textContent = falta > 0
+                    ? `Hoje o rio está em ${emMetros(rioHoje.metros)}: faltam ${emMetros(falta)} para chegar a esse nível.`
+                    : `Hoje o rio está em ${emMetros(rioHoje.metros)}: já alcançou esse nível.`;
+            }
+        }
+
+        function verRegua() {
+            descartarConsulta();
+            guardarVista();
+            marcaRegua = marcaRegua || L.circleMarker(REGUA, { radius: 9, color: '#fff', weight: 3, fillColor: '#4f46e5', fillOpacity: 1 })
+                .bindTooltip('Aqui o rio é medido (local aproximado)', { permanent: true, direction: 'top' });
+            marcaRegua.addTo(mapa);
+            mapa.setView(REGUA, 17);
+            areaMapa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
         function ligarSimulacao() {
+            if (simular.checked) {
+                buscarJson('/api/rio-acre', { cache: 'no-store' }).then(lerRio, () => ({ ok: false })).then((r) => { rioHoje = r; mostrarHoje(); });
+            }
             if (simular.checked && mapa.getZoom() < ZOOM_SIMULACAO) {
                 guardarVista();
                 mapa.setZoom(ZOOM_SIMULACAO, { animate: false });
@@ -570,9 +614,12 @@
         }
 
         botaoAbrir.addEventListener('click', abrir);
+        // Na página própria do mapa, quem chegou já pediu para ver o mapa.
+        const abrirSozinho = document.body.hasAttribute('data-abrir-mapa');
         botaoLocal.addEventListener('click', () => { if (mapa) localizar(); });
         botaoMancha.addEventListener('click', carregarMancha);
         simular.addEventListener('change', ligarSimulacao);
+        botaoRegua.addEventListener('click', () => { if (mapa) verRegua(); });
         let quadroPendente = 0;
         simNivel.addEventListener('input', () => {
             cancelAnimationFrame(quadroPendente);
@@ -584,11 +631,12 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && botaoTela.getAttribute('aria-pressed') === 'true') telaCheia(false);
         });
+        if (abrirSozinho) abrir();
     }
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = {
-            lerCota, lerRio, precisaoAceitavel, montarMensagem, alcancadas,
+            lerCota, lerRio, precisaoAceitavel, montarMensagem, alcancadas, descreverNivel,
             paraMercator, paraLatLon, criarIndice, menorCotaNoPonto, naMancha, consultarPonto
         };
     }

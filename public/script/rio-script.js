@@ -1,6 +1,6 @@
 import { initAuthModal, initGlobalAuthUI } from "./auth-modal.js";
 import { initFooter } from "./footer-component.js";
-import { initTour } from "./tour.js";
+import { initTour } from "./tour.js?v=4";
 
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize Auth & Footer & Tour
@@ -168,18 +168,18 @@ function setupHeroCameraSwitcher() {
             }
         }
 
-        // 1. Player Principal
-        if (heroTitle) heroTitle.textContent = current.title;
+        // 1. Player Principal (com o mapa na tela, título, selo e aba falam do mapa, não da câmera)
+        if (heroTitle) heroTitle.textContent = mostrarMapa ? 'Localização no mapa' : current.title;
         if (heroLink) heroLink.href = current.link;
 
         if (heroSubtitle) {
-            heroSubtitle.textContent = isCurrentOnline 
-                ? current.subtitle 
-                : `${current.subtitle} • Transmissão temporariamente fora do ar`;
+            if (semNenhumaCameraOnline) heroSubtitle.textContent = 'As câmeras do rio estão fora do ar. Mostrando o local no mapa.';
+            else if (mostrarMapa) heroSubtitle.textContent = 'Localização aproximada do Rio Acre em Rio Branco';
+            else heroSubtitle.textContent = isCurrentOnline ? current.subtitle : `${current.subtitle} • Transmissão temporariamente fora do ar`;
         }
 
         if (heroHeaderStatus) {
-            if (viewMode === 'mapa' && !semNenhumaCameraOnline) {
+            if (mostrarMapa) {
                 heroHeaderStatus.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800/60';
                 heroHeaderStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span>Mapa</span>';
             } else if (isCurrentOnline) {
@@ -193,21 +193,21 @@ function setupHeroCameraSwitcher() {
 
         if (heroStatusOverlay) {
             if (isCurrentOnline) {
-                heroStatusOverlay.className = 'absolute bottom-2 left-2 bg-slate-900/90 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-white/10';
+                heroStatusOverlay.className = 'absolute bottom-2 left-2 bg-gray-900/90 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-white/10';
                 heroStatusOverlay.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Ao Vivo • Monitoramento Contínuo</span>';
             } else {
-                heroStatusOverlay.className = 'absolute bottom-2 left-2 bg-slate-900/95 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-rose-500/30';
+                heroStatusOverlay.className = 'absolute bottom-2 left-2 bg-gray-900/95 text-white text-[11px] font-medium px-2 py-0.5 rounded flex items-center gap-1.5 border border-rose-500/30';
                 heroStatusOverlay.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span class="text-rose-300 font-medium">Câmera Offline • Sem Sinal</span>';
             }
         }
 
         // 2. Tabs de Alternância (três: Passarela, Ponte Metálica e Mapa — só uma fica "ativa" por vez)
-        const ATIVA = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-xs'];
-        const INATIVA = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white', 'font-medium'];
+        const ATIVA = ['bg-white', 'dark:bg-gray-600', 'text-gray-900', 'dark:text-white', 'font-semibold', 'shadow-xs'];
+        const INATIVA = ['text-gray-600', 'dark:text-gray-400', 'hover:text-gray-900', 'dark:hover:text-white', 'font-medium'];
         const marcarAba = (el, ativa) => { if (!el) return; el.classList.remove(...ATIVA, ...INATIVA); el.classList.add(...(ativa ? ATIVA : INATIVA)); };
-        marcarAba(tab1334, viewMode === 'camera' && activeCamCode === '001334');
-        marcarAba(tab1426, viewMode === 'camera' && activeCamCode === '001426');
-        marcarAba(tabMapa, viewMode === 'mapa');
+        marcarAba(tab1334, !mostrarMapa && activeCamCode === '001334');
+        marcarAba(tab1426, !mostrarMapa && activeCamCode === '001426');
+        marcarAba(tabMapa, mostrarMapa);
 
         // Badges das Tabs
         if (tab1334Badge) {
@@ -229,7 +229,8 @@ function setupHeroCameraSwitcher() {
             }
         }
 
-        // 3. Miniatura Secundária
+        // 3. Miniatura Secundária (sem nenhuma câmera no ar, não há o que alternar)
+        if (secondaryThumb) secondaryThumb.hidden = semNenhumaCameraOnline;
         if (secondaryTitle) secondaryTitle.textContent = other.title;
         if (secondaryImg) {
             secondaryImg.src = isOtherOnline 
@@ -367,9 +368,9 @@ async function initRioUnifiedChart() {
 
             // Estilo dos botões (toolbar institucional limpa)
             buttons.forEach(b => {
-                b.className = 'unified-periodo-btn px-2.5 py-1 rounded text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer';
+                b.className = 'unified-periodo-btn px-2.5 py-1 rounded text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer';
             });
-            btn.className = 'unified-periodo-btn px-2.5 py-1 rounded font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition-colors cursor-pointer';
+            btn.className = 'unified-periodo-btn px-2.5 py-1 rounded font-semibold bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-xs transition-colors cursor-pointer';
 
             loadUnifiedPeriod(currentUnifiedPeriod);
         });
@@ -415,7 +416,7 @@ async function loadUnifiedPeriod(period, forceRefresh = false) {
             // sobrecarregar a conta): pode demorar até um minuto na primeira vez. Depois fica em cache.
             if (loader && (period === '90' || period === '365')) {
                 const nota = document.createElement('span');
-                nota.className = 'text-[11px] text-slate-400 dark:text-slate-500 mt-1';
+                nota.className = 'text-[11px] text-gray-400 dark:text-gray-500 mt-1';
                 nota.textContent = 'Pode demorar até 1 minuto na primeira vez.';
                 loader.appendChild(nota);
             }
@@ -425,7 +426,7 @@ async function loadUnifiedPeriod(period, forceRefresh = false) {
                 if (loader) {
                     loader.dataset.erro = '1';
                     loader.style.display = 'flex';
-                    loader.innerHTML = '<span class="text-xs text-slate-600 dark:text-slate-400 font-medium">Histórico indisponível no momento.</span>';
+                    loader.innerHTML = '<span class="text-xs text-gray-600 dark:text-gray-400 font-medium">Histórico indisponível no momento.</span>';
                 }
                 return;
             }
@@ -791,12 +792,12 @@ function renderClimatologiaGrid(climaList, mesAtualNome) {
     grid.innerHTML = climaList.map(item => {
         const isCurrent = mesAtualNome && item.nome && item.nome.toLowerCase() === mesAtualNome.toLowerCase();
         const baseClass = isCurrent
-            ? 'p-2 rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-xs'
-            : 'p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300';
+            ? 'p-2 rounded bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold shadow-xs'
+            : 'p-2 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300';
         
         const subClass = isCurrent
-            ? 'text-slate-300 dark:text-slate-600 font-medium'
-            : 'text-slate-400 dark:text-slate-500';
+            ? 'text-gray-300 dark:text-gray-600 font-medium'
+            : 'text-gray-400 dark:text-gray-500';
 
         return `
             <div class="${baseClass} text-center flex flex-col justify-between" title="${item.nome}: ${item.tipo} (Média ${item.media.toFixed(1).replace('.', ',')} m)">

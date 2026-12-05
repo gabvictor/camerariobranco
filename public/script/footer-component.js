@@ -122,6 +122,11 @@ export function initFooter() {
                                 </a>
                             </li>
                             <li>
+                                <a href="/minha-casa" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center justify-between">
+                                    <span>A enchente chega na minha casa?</span>
+                                </a>
+                            </li>
+                            <li>
                                 <a href="/timelapses" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center justify-between">
                                     <span>Timelapses 24h</span>
                                 </a>

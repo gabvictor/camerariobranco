@@ -15,14 +15,19 @@
     <meta property="og:url" content="https://camerasriobranco.com.br/termos">
     <meta property="og:title" content="Termos de Uso, Privacidade e Cookies | CamRB">
     <meta property="og:description" content="Transparência, política de cookies, conformidade com a LGPD e termos de uso do CamRB.">
-    <meta property="og:image" content="https://camerasriobranco.com.br/assets/camrb.png">
+    <meta property="og:image" content="https://camerasriobranco.com.br/assets/og-camrb.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="CamRB - câmeras e nível do Rio Acre em Rio Branco">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://camerasriobranco.com.br/termos">
     <meta property="twitter:title" content="Termos de Uso, Privacidade e Cookies | CamRB">
     <meta property="twitter:description" content="Transparência, política de cookies, conformidade com a LGPD e termos de uso do CamRB.">
-    <meta property="twitter:image" content="https://camerasriobranco.com.br/assets/camrb.png">
+    <meta property="twitter:image" content="https://camerasriobranco.com.br/assets/og-camrb.jpg">
+    <meta name="twitter:image:alt" content="CamRB - câmeras e nível do Rio Acre em Rio Branco">
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -56,7 +61,7 @@
     <link rel="apple-touch-icon" href="/assets/icone.png">
     <link rel="manifest" href="/manifest.json">
 
-    <link rel="stylesheet" href="/css/output.css?v=2">
+    <link rel="stylesheet" href="/css/output.css?v=21">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/global.css?v=3">
@@ -147,39 +152,20 @@
         </div>
     </header>
 
-    <main class="flex-grow container mx-auto px-4 py-8 max-w-5xl">
+    <main class="flex-grow container mx-auto px-4 py-4 max-w-5xl">
         <!-- Hero Header -->
-        <div class="mb-8 relative overflow-hidden bg-gradient-to-br from-indigo-900/10 via-purple-900/5 to-transparent dark:from-indigo-950/40 dark:via-purple-950/20 p-6 sm:p-10 rounded-3xl border border-indigo-100 dark:border-indigo-900/30 shadow-xs">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative z-10">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider mb-3 border border-indigo-200 dark:border-indigo-800/60">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
-                        Transparência e LGPD (Lei nº 13.709/2018)
-                    </div>
-                    <h1 class="text-2xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight">
-                        Termos de Uso, Privacidade e Cookies
-                    </h1>
-                    <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300 mt-2 leading-relaxed">
-                        Conheça com total clareza as diretrizes do CamRB, a origem pública das transmissões e como protegemos seus dados.
-                    </p>
-                    <p id="last-updated" class="text-xs text-gray-500 dark:text-gray-400 mt-3 font-medium flex items-center gap-1.5">
+        <div class="mb-4">
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-gray-900 dark:text-white">Termos de Uso, Privacidade e Cookies</h1>
+                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-0.5">As diretrizes do CamRB, a origem das transmissões e como protegemos seus dados. Transparência e LGPD (Lei nº 13.709/2018).</p>
+                <p id="last-updated" class="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1.5">
                         <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                         <span>Carregando informações da versão...</span>
                     </p>
-                </div>
-                
-                <div class="flex flex-wrap sm:flex-col gap-2.5 flex-shrink-0">
-                    <button type="button" data-action="open-cookie-preferences" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-indigo-600/20 transition-all transform active:scale-95 cursor-pointer">
-                        <span>🍪</span>
-                        <span>Gerenciar Cookies</span>
-                    </button>
-                    <button type="button" onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 text-xs sm:text-sm font-semibold rounded-xl shadow-2xs transition-all cursor-pointer">
-                        <i data-lucide="printer" class="w-4 h-4 text-gray-500 dark:text-gray-400"></i>
-                        <span>Imprimir / Salvar PDF</span>
-                    </button>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <button type="button" data-action="open-cookie-preferences" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-semibold cursor-pointer"><span>Gerenciar Cookies</span></button>
+                    <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs sm:text-sm font-semibold cursor-pointer"><i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Imprimir / Salvar PDF</span></button>
                 </div>
             </div>
-        </div>
 
         <!-- Quick Summary 3 Pillars -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">

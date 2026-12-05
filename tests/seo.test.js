@@ -78,3 +78,20 @@ test('/camera/:code continua com título, canonical, JSON-LD (VideoObject + Brea
     assert.match(trecho, /'@type': 'VideoObject'/);
     assert.match(trecho, /'@type': 'BreadcrumbList'/);
 });
+
+test('imagens de compartilhamento: 1200×630, leves, e declaradas nas páginas', () => {
+    for (const [pagina, img] of [['minha-casa', 'og-minha-casa.jpg'], ['rio', 'og-rio.jpg'], ['index', 'og-camrb.jpg'], ['sobre', 'og-camrb.jpg']]) {
+        const html = ler('public', `${pagina}.html`);
+        assert.ok(html.includes(`property="og:image" content="https://camerasriobranco.com.br/assets/${img}"`), pagina);
+        assert.match(html, /property="og:image:width" content="1200"/);
+        assert.equal((html.match(/property="og:image"/g) || []).length, 1, pagina);
+        assert.ok(fs.statSync(path.join(__dirname, '..', 'public', 'assets', img)).size < 300 * 1024, img);
+    }
+});
+
+test('/minha-casa tem dados estruturados válidos e está no sitemap com imagem', () => {
+    const html = ler('public', 'minha-casa.html');
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.deepEqual(ld['@graph'].map((n) => n['@type']), ['WebPage', 'BreadcrumbList']);
+    assert.match(ler('server.js'), /path: 'minha-casa'[^\n]*og-minha-casa\.jpg/);
+});
