@@ -243,3 +243,12 @@ test('o histórico de 90 dias, pelo caminho público getHistoricoRioAcre, chega 
     assert.ok(h.diasDisponiveis > 60, `esperado bem mais que os ~28-30 dias de antes, veio ${h.diasDisponiveis}`);
     assert.equal(h.periodoDias, 90);
 });
+
+test('previsão: se o histórico curto vem com poucas horas, usa o de 7 dias em vez de ficar indisponível', async () => {
+    const { svc } = criar({ hw: serie() });
+    svc.hidroWebService.consultarSerieTelemetricaAdotada = async (o) => serie({ horas: o.rangeIntervalo === 'DIAS_2' ? 3 : 30, taxaH: 0.01 });
+    svc._analiseMontante = async () => [];
+    const prev = await svc.getPrevisaoRioAcre();
+    assert.equal(prev.disponivel, true);
+    assert.ok(prev.projecoes);
+});

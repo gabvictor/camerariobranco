@@ -335,7 +335,14 @@ class RioAcreService {
 
         const nivel = await this.getNivelRioAcre(); // lança DadosIndisponiveisError se não há dado real
         let hist = null;
-        try { hist = await this.getHistoricoRioAcre(2); } catch (_) { /* segue sem histórico */ }
+        // A consulta curta da ANA às vezes volta com poucas horas; a de 7 dias costuma completar as últimas 24 h.
+        for (const dias of [2, 7]) {
+            try {
+                const h = await this.getHistoricoRioAcre(dias);
+                if (!hist || (h.leituras24h?.length || 0) > (hist.leituras24h?.length || 0)) hist = h;
+                if (RioAcreService._daParaTendencia(hist.leituras24h)) break;
+            } catch (_) { /* tenta a próxima janela ou segue sem histórico */ }
+        }
         let montante = [];
         try { montante = await this._analiseMontante(nivel.nivel.timestamp); } catch (err) {
             this._avisar('montante', '[RioAcreService] Nível a montante indisponível, usando só a tendência:', err.message);
@@ -344,6 +351,12 @@ class RioAcreService {
         this._previsaoCache = result;
         this._lastPrevisaoFetchTime = now;
         return result;
+    }
+
+    /** A tendência precisa de pelo menos 6 horas com leitura, espalhadas por 5 h ou mais. */
+    static _daParaTendencia(leituras24h) {
+        const pts = (leituras24h || []).filter((p) => typeof p.timestamp === 'number');
+        return pts.length >= 6 && (pts[pts.length - 1].timestamp - pts[0].timestamp) >= 5 * 3600000;
     }
 
     _situacao(n) {
@@ -382,8 +395,7 @@ class RioAcreService {
         };
 
         const pts = (hist?.leituras24h || []).filter((p) => typeof p.timestamp === 'number');
-        const spanH = pts.length > 1 ? (pts[pts.length - 1].timestamp - pts[0].timestamp) / 3600000 : 0;
-        if (frescor.desatualizado || pts.length < 6 || spanH < 5) {
+        if (frescor.desatualizado || !RioAcreService._daParaTendencia(pts)) {
             const motivo = frescor.desatualizado ? 'a última leitura está desatualizada' : 'há poucas leituras recentes para estimar a tendência';
             return {
                 ...base,
